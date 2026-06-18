@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REQUIEND_ &mdash; Spec Driven Development</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --acid:#C8FF00;
+  --acid-dim:rgba(200,255,0,.12);
+  --acid-glow:rgba(200,255,0,.6);
+  --black:#000000;
+  --carbon:#0A0A0A;
+  --char:#141414;
+  --char2:#1C1C1C;
+  --line:rgba(255,255,255,.08);
+  --line2:rgba(255,255,255,.15);
+  --white:#FFFFFF;
+  --gray:#888;
+  --gray2:#B0B0B0;
+  --gray3:#666;
+  --pink:#FF3366;
+  --blue:#3B82F6;
+  --purple:#A78BFA;
+}
+html{scroll-behavior:smooth}
+body{background:var(--carbon);color:var(--white);font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased;font-weight:400}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--carbon)}
+::-webkit-scrollbar-thumb{background:var(--char2);border-radius:0}
+::-webkit-scrollbar-thumb:hover{background:var(--acid)}
+::selection{background:var(--acid);color:var(--black)}
+
+/* ─── TYPOGRAPHY ─────────────────────────────── */
+h1,h2,h3,h4{font-family:'Inter',system-ui,sans-serif;font-weight:900;letter-spacing:-.04em;line-height:.95;text-transform:uppercase}
+.mono{font-family:'JetBrains Mono','Cascadia Code',monospace;letter-spacing:.02em}
+.label{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:var(--gray2)}
+.label-acid{color:var(--acid)}
+
+/* ─── NAV ─────────────────────────────────────── */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(10,10,10,.7);backdrop-filter:blur(20px);border-bottom:1px solid var(--line);padding:0 32px;height:62px;display:flex;align-items:center;justify-content:space-between;transition:background .3s}
+.logo{display:flex;align-items:center;gap:0;cursor:pointer;text-decoration:none}
+.logo s{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:800;color:var(--gray2);text-decoration:none}
+.logo b{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:900;background:var(--acid);color:var(--black);padding:1px 4px;text-decoration:none}
+.nav-links{display:flex;gap:0;list-style:none}
+.nav-links a{display:block;font-size:11px;font-weight:600;color:var(--gray2);text-decoration:none;text-transform:uppercase;letter-spacing:.12em;padding:8px 14px;transition:color .2s;font-family:'JetBrains Mono',monospace}
+.nav-links a:hover{color:var(--acid)}
+.nav-cta{background:var(--acid);color:var(--black);border:none;padding:9px 18px;font-size:11px;font-weight:800;cursor:pointer;text-transform:uppercase;letter-spacing:.12em;font-family:'JetBrains Mono',monospace;transition:all .2s}
+.nav-cta:hover{background:var(--white)}
+
+/* ─── HERO ───────────────────────────────────── */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;position:relative;padding:120px 32px 80px;overflow:hidden}
+.hero-marquee{position:absolute;top:62px;left:0;right:0;overflow:hidden;border-bottom:1px solid var(--line);padding:8px 0;display:flex;gap:32px;white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.2em}
+.marquee-track{display:flex;gap:32px;animation:marquee 30s linear infinite}
+.marquee-track span{display:inline-flex;align-items:center;gap:8px}
+.marquee-dot{width:4px;height:4px;background:var(--acid);border-radius:50%;display:inline-block}
+.hero-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:80px 80px;-webkit-mask-image:radial-gradient(ellipse at center,black 30%,transparent 75%);mask-image:radial-gradient(ellipse at center,black 30%,transparent 75%);pointer-events:none}
+.hero-content{position:relative;z-index:2;max-width:1400px;margin:0 auto;width:100%}
+.hero-meta{display:flex;align-items:center;gap:24px;margin-bottom:48px;flex-wrap:wrap}
+.hero-meta-item{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gray2);letter-spacing:.1em;text-transform:uppercase}
+.hero-meta-item .marquee-dot{background:var(--acid)}
+.hero h1{font-size:clamp(3.5rem,12vw,11rem);font-weight:900;line-height:.88;letter-spacing:-.05em;margin-bottom:40px;color:var(--white)}
+.hero h1 span.acid{color:var(--acid);display:inline-block;position:relative}
+.hero h1 span.line{display:block}
+.hero h1 span.outline{-webkit-text-stroke:2px var(--acid);color:transparent;display:inline-block}
+.hero-tagline{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;flex-wrap:wrap;margin-top:24px}
+.hero-desc{font-size:clamp(1rem,1.6vw,1.3rem);color:var(--gray2);line-height:1.5;max-width:520px;font-weight:400}
+.hero-actions{display:flex;gap:0;flex-shrink:0;flex-wrap:wrap}
+.btn-big{background:var(--acid);color:var(--black);border:none;padding:18px 32px;font-size:13px;font-weight:800;cursor:pointer;text-transform:uppercase;letter-spacing:.1em;font-family:'JetBrains Mono',monospace;transition:all .2s;display:inline-flex;align-items:center;gap:10px;border-right:1px solid var(--black)}
+.btn-big:hover{background:var(--white)}
+.btn-big.ghost{background:transparent;color:var(--white);border:1px solid var(--white)}
+.btn-big.ghost:hover{background:var(--white);color:var(--black)}
+.arrow{display:inline-block;transition:transform .2s}
+.btn-big:hover .arrow{transform:translateX(4px)}
+
+/* ─── SECTIONS COMMON ────────────────────────── */
+.section{padding:120px 32px;position:relative;border-top:1px solid var(--line)}
+.container{max-width:1400px;margin:0 auto;width:100%}
+.section-num{display:flex;align-items:baseline;gap:16px;margin-bottom:48px}
+.section-num .num{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--acid);letter-spacing:.1em}
+.section-num .label{margin:0}
+.section-title{font-size:clamp(2.5rem,7vw,6rem);font-weight:900;line-height:.92;letter-spacing:-.04em;margin-bottom:24px;text-transform:uppercase}
+.section-title em{font-style:normal;color:var(--acid)}
+.section-title .outline-text{-webkit-text-stroke:1.5px var(--white);color:transparent}
+.section-lead{font-size:clamp(1rem,1.5vw,1.25rem);color:var(--gray2);max-width:680px;line-height:1.55;margin-bottom:64px}
+
+/* ─── ABOUT MANIFESTO ────────────────────────── */
+.manifesto{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:80px;border-top:1px solid var(--line2)}
+.mblock{padding:48px 0 48px 32px;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);position:relative;min-height:280px;display:flex;flex-direction:column;justify-content:space-between}
+.mblock:nth-child(2n){border-right:none;padding-left:48px}
+.mblock-num{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--acid);font-weight:700;letter-spacing:.15em;margin-bottom:32px}
+.mblock-title{font-size:clamp(1.5rem,3vw,2.4rem);font-weight:900;text-transform:uppercase;letter-spacing:-.03em;line-height:1;margin-bottom:20px}
+.mblock-desc{font-size:14px;color:var(--gray2);line-height:1.6;max-width:420px}
+.mblock-icon{position:absolute;top:48px;right:24px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:24px;color:var(--acid);opacity:.4}
+
+/* ─── PIPELINE ───────────────────────────────── */
+.pipeline-wrap{margin-top:80px}
+.phase-bar{display:flex;align-items:stretch;border-top:1px solid var(--line2);cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+.phase-bar:last-child{border-bottom:1px solid var(--line2)}
+.phase-bar:hover{background:var(--char)}
+.phase-bar.open{background:var(--char)}
+.phase-bar-num{flex-shrink:0;width:120px;padding:32px 24px;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.phase-bar-num .pn{font-family:'JetBrains Mono',monospace;font-size:48px;font-weight:900;color:var(--acid);line-height:1;letter-spacing:-.04em}
+.phase-bar-num .pl{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gray);letter-spacing:.15em;margin-top:4px;text-transform:uppercase}
+.phase-bar-content{flex:1;padding:32px;display:flex;flex-direction:column;justify-content:center}
+.phase-bar-title{font-size:clamp(1.5rem,2.5vw,2.2rem);font-weight:900;text-transform:uppercase;letter-spacing:-.02em;margin-bottom:8px;transition:color .3s}
+.phase-bar.open .phase-bar-title{color:var(--acid)}
+.phase-bar-desc{font-size:14px;color:var(--gray2);line-height:1.5;max-width:720px}
+.phase-bar-toggle{flex-shrink:0;padding:32px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--gray);transition:all .3s;border-left:1px solid var(--line)}
+.phase-bar.open .phase-bar-toggle{color:var(--acid);transform:rotate(45deg)}
+.phase-detail{display:none;padding:0 32px 40px 144px;border-top:1px solid var(--line);background:var(--carbon)}
+.phase-bar.open + .phase-detail{display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px;padding-top:40px}
+.dcol{}
+.dcol-head{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.dcol-head.in{color:var(--blue)}
+.dcol-head.pr{color:var(--acid)}
+.dcol-head.ou{color:var(--purple)}
+.ditem{font-size:13px;color:var(--gray2);line-height:1.6;margin-bottom:10px;padding-left:14px;position:relative}
+.ditem::before{content:'';position:absolute;left:0;top:8px;width:6px;height:1px;background:var(--acid)}
+.hook-tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--acid);background:var(--acid-dim);padding:3px 8px;margin:4px 0;letter-spacing:.05em}
+
+/* ─── STATS ──────────────────────────────────── */
+.stats-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);margin-top:80px}
+.stat{padding:32px 24px;border-right:1px solid var(--line);text-align:left;position:relative}
+.stat:last-child{border-right:none}
+.stat-val{font-size:clamp(2rem,4vw,3.6rem);font-weight:900;line-height:1;color:var(--white);letter-spacing:-.04em;margin-bottom:8px}
+.stat-val.acid{color:var(--acid)}
+.stat-label{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--gray2);letter-spacing:.12em;text-transform:uppercase}
+
+/* ─── DEMO ───────────────────────────────────── */
+.demo-wrap{margin-top:64px;border:1px solid var(--line2);background:var(--black)}
+.demo-tb{border-bottom:1px solid var(--line);padding:14px 24px;display:flex;align-items:center;gap:12px;background:var(--char)}
+.dot{width:10px;height:10px;border-radius:50%}
+.demo-tb-title{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gray2);margin-left:8px;letter-spacing:.08em}
+.demo-tb-tag{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--acid);background:var(--acid-dim);padding:3px 9px;letter-spacing:.1em;font-weight:700}
+.demo-grid{display:grid;grid-template-columns:380px 1fr}
+.demo-input{padding:32px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:24px;background:var(--carbon)}
+.demo-output{padding:32px;display:flex;flex-direction:column;gap:16px;min-height:680px;background:var(--carbon)}
+.field-label{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:var(--gray);letter-spacing:.15em;text-transform:uppercase;margin-bottom:10px}
+.example-btn{display:block;width:100%;background:transparent;border:1px solid var(--line2);padding:12px 14px;color:var(--gray2);text-align:left;font-size:12px;line-height:1.4;cursor:pointer;transition:all .15s;margin-bottom:6px;font-family:inherit}
+.example-btn:hover,.example-btn.on{border-color:var(--acid);color:var(--acid);background:var(--acid-dim)}
+.story-textarea{width:100%;background:var(--black);border:1px solid var(--line2);padding:14px;color:var(--white);font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.6;resize:none;height:100px;outline:none;transition:border-color .2s}
+.story-textarea:focus{border-color:var(--acid)}
+.story-textarea::placeholder{color:var(--gray)}
+.gen-btn{width:100%;background:var(--acid);color:var(--black);border:none;padding:16px;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:800;cursor:pointer;text-transform:uppercase;letter-spacing:.12em;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:10px}
+.gen-btn:hover:not(:disabled){background:var(--white)}
+.gen-btn:disabled{opacity:.5;cursor:not-allowed}
+.steps-list{display:flex;flex-direction:column;gap:4px}
+.step{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--black);border:1px solid var(--line2);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gray2);transition:all .3s;letter-spacing:.04em;text-transform:uppercase}
+.step.active{border-color:var(--acid);color:var(--acid);background:var(--acid-dim)}
+.step.done{border-color:rgba(200,255,0,.3);color:var(--acid)}
+.step-num{width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:var(--char2);font-size:10px;font-weight:800;flex-shrink:0}
+.step.active .step-num{background:var(--acid);color:var(--black)}
+.step.done .step-num{background:var(--acid);color:var(--black)}
+.spin{width:12px;height:12px;border:2px solid var(--acid-dim);border-top-color:var(--acid);border-radius:50%;animation:spin .7s linear infinite}
+.out-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;text-align:center;padding:40px}
+.out-empty-i{font-family:'JetBrains Mono',monospace;font-size:80px;font-weight:900;color:var(--char2);line-height:1;margin-bottom:20px;letter-spacing:-.05em}
+.out-empty-p{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gray);max-width:280px;line-height:1.6}
+.out-tabs{display:flex;border-bottom:1px solid var(--line2);overflow-x:auto}
+.otab{background:transparent;border:none;border-right:1px solid var(--line);padding:12px 18px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--gray2);cursor:pointer;letter-spacing:.1em;text-transform:uppercase;transition:all .2s;white-space:nowrap}
+.otab:hover{color:var(--white)}
+.otab.on{color:var(--black);background:var(--acid)}
+.code-area{background:var(--black);border:1px solid var(--line);padding:20px;font-family:'JetBrains Mono','Cascadia Code',monospace;font-size:11.5px;line-height:1.8;overflow:auto;flex:1;white-space:pre}
+.ol{display:block;white-space:pre}
+.c0{color:#4A5568}.c1{color:#7DD3FC}.c2{color:#86EFAC}.c3{color:#F472B6}.c4{color:#E5E7EB}.c5{color:var(--acid)}.c6{color:#FBBF24}.c7{color:#A5B4FC}.c8{color:#FB7185}
+.fw-tabs{display:flex;gap:0;margin-bottom:14px;flex-wrap:wrap;border:1px solid var(--line2)}
+.fwtab{background:transparent;border:none;border-right:1px solid var(--line);padding:8px 16px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--gray2);cursor:pointer;letter-spacing:.08em;transition:all .2s;text-transform:uppercase}
+.fwtab:last-child{border-right:none}
+.fwtab.on{background:var(--acid);color:var(--black)}
+.figma-block{background:var(--black);border:1px solid var(--line2);padding:20px;flex:1;display:flex;flex-direction:column}
+.figma-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.figma-head h4{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--acid);letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.copy-btn{background:transparent;color:var(--acid);border:1px solid var(--acid);padding:5px 12px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;cursor:pointer;letter-spacing:.1em;transition:all .2s;text-transform:uppercase}
+.copy-btn:hover{background:var(--acid);color:var(--black)}
+.figma-text{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gray2);line-height:1.8;white-space:pre-wrap;overflow:auto;flex:1}
+.gate-card{border:2px solid var(--acid);background:var(--acid-dim);padding:40px;text-align:center}
+.gate-mark{font-family:'JetBrains Mono',monospace;font-size:60px;font-weight:900;color:var(--acid);line-height:1;margin-bottom:14px}
+.gate-h{font-size:32px;font-weight:900;color:var(--acid);text-transform:uppercase;letter-spacing:-.02em;margin-bottom:8px}
+.gate-p{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gray2);margin-bottom:24px}
+.gate-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.gchip{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--acid);border:1px solid var(--acid);padding:5px 11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.hooks-list{margin-top:24px;padding:20px;border:1px solid var(--line);background:var(--black)}
+.hooks-list-h{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--acid);letter-spacing:.15em;text-transform:uppercase;margin-bottom:12px;font-weight:700}
+.hook-pill{display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--acid);border:1px solid var(--acid-dim);padding:4px 9px;margin:3px;letter-spacing:.05em;font-weight:600;background:var(--acid-dim)}
+
+/* ─── SDD ELEMENTS GRID ──────────────────────── */
+.elements-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:64px;border-top:1px solid var(--line2);border-left:1px solid var(--line2)}
+.element{padding:40px 32px;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);min-height:240px;display:flex;flex-direction:column;transition:background .3s;cursor:pointer}
+.element:hover{background:var(--char)}
+.el-num{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--acid);letter-spacing:.15em;margin-bottom:24px}
+.el-title{font-size:24px;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:1;margin-bottom:14px}
+.el-desc{font-size:13px;color:var(--gray2);line-height:1.6;margin-top:auto}
+
+/* ─── COMMAND FLOW ──────────────────────────── */
+.cmds-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:0;margin-top:48px;border:1px solid var(--line2)}
+.cmd-cell{padding:24px 18px;border-right:1px solid var(--line);text-align:left;position:relative;transition:all .3s}
+.cmd-cell:last-child{border-right:none}
+.cmd-cell:hover{background:var(--acid);color:var(--black)}
+.cmd-cell:hover .cmd-d{color:var(--black)}
+.cmd-cell:hover .cmd-n{color:var(--black)}
+.cmd-n{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:800;color:var(--acid);margin-bottom:10px;display:block;letter-spacing:.05em}
+.cmd-d{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gray2);line-height:1.5;letter-spacing:.04em;text-transform:uppercase}
+.cmd-step{position:absolute;top:8px;right:10px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--gray3);font-weight:700}
+
+/* ─── RIGOR LEVELS ───────────────────────────── */
+.rigor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:48px;border-top:1px solid var(--line2);border-left:1px solid var(--line2)}
+.rigor-cell{padding:40px 32px;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);position:relative;transition:all .3s;min-height:320px;display:flex;flex-direction:column}
+.rigor-cell.featured{background:var(--acid-dim);border-color:var(--acid)}
+.rigor-cell:hover{background:var(--char)}
+.rigor-cell.featured:hover{background:var(--acid);color:var(--black)}
+.rigor-cell.featured:hover .rigor-t,.rigor-cell.featured:hover .rigor-when{color:var(--black)}
+.rigor-cell.featured:hover .rigor-d{color:var(--black)}
+.rigor-cell.featured:hover .rigor-tag{background:var(--black);color:var(--acid)}
+.rigor-tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.12em;padding:5px 11px;margin-bottom:24px;color:var(--gray2);border:1px solid var(--line2);text-transform:uppercase;width:fit-content;transition:all .3s}
+.rigor-cell.featured .rigor-tag{background:var(--acid);color:var(--black);border-color:var(--acid)}
+.rigor-t{font-size:28px;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:1;margin-bottom:16px;color:var(--white)}
+.rigor-cell.featured .rigor-t{color:var(--acid)}
+.rigor-d{font-size:13px;color:var(--gray2);line-height:1.6;margin-bottom:auto}
+.rigor-when{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gray2);line-height:1.6;margin-top:24px;padding-top:20px;border-top:1px solid var(--line);letter-spacing:.03em}
+.rigor-when b{color:var(--white);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:10px;display:block;margin-bottom:6px}
+
+/* ─── FRAMEWORKS ─────────────────────────────── */
+.fw-list{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:64px;border:1px solid var(--line2)}
+.fw-tile{padding:36px 20px;border-right:1px solid var(--line);text-align:center;cursor:pointer;transition:all .3s;display:flex;flex-direction:column;align-items:center;gap:12px;position:relative}
+.fw-tile:last-child{border-right:none;opacity:.4;cursor:default}
+.fw-tile:not(:last-child):hover{background:var(--acid);color:var(--black)}
+.fw-tile.sel{background:var(--acid);color:var(--black)}
+.fw-tile .fw-ic{font-family:'JetBrains Mono',monospace;font-size:36px;font-weight:900;letter-spacing:-.05em;line-height:1}
+.fw-tile .fw-name{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.fw-tile .fw-tag{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--gray);line-height:1.4;letter-spacing:.05em}
+.fw-tile.sel .fw-tag{color:var(--black);opacity:.7}
+.fw-preview{margin-top:0;border:1px solid var(--line2);border-top:none;background:var(--black)}
+.fw-preview-h{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line);background:var(--char)}
+.fw-preview-b{padding:24px;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.8;overflow:auto;max-height:480px;white-space:pre}
+
+/* ─── FOOTER ─────────────────────────────────── */
+footer{border-top:1px solid var(--line2);padding:80px 32px 32px;text-align:left}
+.foot-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:end;margin-bottom:80px;max-width:1400px;margin-left:auto;margin-right:auto}
+.foot-cta-h{font-size:clamp(2.5rem,6vw,5rem);font-weight:900;line-height:.95;letter-spacing:-.04em;text-transform:uppercase;margin-bottom:24px}
+.foot-cta-h em{font-style:normal;color:var(--acid)}
+.foot-btn{background:var(--acid);color:var(--black);border:none;padding:20px 32px;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:800;cursor:pointer;text-transform:uppercase;letter-spacing:.12em;transition:all .2s;display:inline-flex;align-items:center;gap:12px}
+.foot-btn:hover{background:var(--white)}
+.foot-meta{padding:32px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;max-width:1400px;margin:0 auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gray);letter-spacing:.1em;text-transform:uppercase}
+.foot-meta-l{display:flex;gap:24px;flex-wrap:wrap}
+
+/* ─── ANIMATIONS ─────────────────────────────── */
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes blink{50%{opacity:0}}
+.blink{animation:blink 1s step-end infinite}
+
+/* ─── RESPONSIVE ─────────────────────────────── */
+@media(max-width:1024px){
+  .stats-grid{grid-template-columns:repeat(3,1fr)}
+  .stat:nth-child(3n){border-right:none}
+  .stat:nth-child(-n+3){border-bottom:1px solid var(--line)}
+  .cmds-grid{grid-template-columns:repeat(3,1fr)}
+  .cmd-cell:nth-child(3n){border-right:none}
+  .cmd-cell{border-bottom:1px solid var(--line)}
+  .fw-list{grid-template-columns:repeat(3,1fr)}
+  .fw-tile:nth-child(3n){border-right:none}
+  .fw-tile{border-bottom:1px solid var(--line)}
+  .elements-grid,.rigor-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  nav{padding:0 20px;height:56px}
+  .nav-links{display:none}
+  .hero{padding:100px 20px 60px}
+  .hero-tagline{flex-direction:column;align-items:flex-start}
+  .section{padding:80px 20px}
+  .manifesto{grid-template-columns:1fr}
+  .mblock,.mblock:nth-child(2n){border-right:none;padding-left:24px}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .stat:nth-child(2n){border-right:none}
+  .demo-grid{grid-template-columns:1fr}
+  .demo-input{border-right:none;border-bottom:1px solid var(--line)}
+  .phase-bar.open + .phase-detail{grid-template-columns:1fr;padding-left:24px}
+  .phase-bar-num{width:80px;padding:24px 16px}
+  .phase-bar-content{padding:24px 20px}
+  .elements-grid,.rigor-grid{grid-template-columns:1fr}
+  .cmds-grid{grid-template-columns:1fr}
+  .cmd-cell{border-right:none;border-bottom:1px solid var(--line)}
+  .fw-list{grid-template-columns:repeat(2,1fr)}
+  .foot-grid{grid-template-columns:1fr;gap:40px}
+}
+
+/* ─── HERO V2: BETTER HIERARCHY ─────────────── */
+.hero h1.v2{font-size:clamp(2.8rem,8vw,7rem);font-weight:900;line-height:.92;letter-spacing:-.04em;margin-bottom:32px}
+.hero h1.v2 .row{display:flex;align-items:center;gap:clamp(12px,2vw,28px);flex-wrap:wrap;margin-bottom:8px}
+.hero h1.v2 .word{display:inline-block}
+.hero h1.v2 .arr{color:var(--acid);font-weight:900;font-size:clamp(2rem,6vw,5rem);line-height:1;display:inline-flex;align-items:center}
+.hero h1.v2 .row-2{display:block;font-size:clamp(1.8rem,4.5vw,4rem);margin-top:24px;font-weight:800;line-height:1.05;color:var(--gray2);text-transform:none;letter-spacing:-.02em}
+.hero h1.v2 .row-2 strong{color:var(--white);font-weight:900;text-transform:uppercase;letter-spacing:-.03em}
+.hero h1.v2 .row-2 em{color:var(--acid);font-style:normal;font-weight:900;text-transform:uppercase;letter-spacing:-.03em}
+.hero h1.v2 .row-2 .arrow-text{color:var(--acid);font-family:'JetBrains Mono',monospace;font-weight:700;display:inline-block;margin:0 8px;font-size:.85em;vertical-align:middle}
+.hero-eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--acid);letter-spacing:.25em;text-transform:uppercase;margin-bottom:16px;font-weight:700;display:flex;align-items:center;gap:10px}
+.hero-eyebrow::before{content:'';display:inline-block;width:32px;height:1px;background:var(--acid)}
+
+/* ─── EPICS SECTION ─────────────────────────── */
+.epics-shell{margin-top:64px;border:1px solid var(--line2);background:var(--carbon)}
+.epics-tb{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line);background:var(--char)}
+.epics-grid{display:grid;grid-template-columns:360px 1fr;min-height:680px}
+.epics-sidebar{border-right:1px solid var(--line);padding:0;background:var(--black);overflow-y:auto;max-height:680px}
+.epics-tabs{display:flex;border-bottom:1px solid var(--line)}
+.epics-tab{flex:1;background:transparent;border:none;border-right:1px solid var(--line);padding:12px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:var(--gray2);cursor:pointer;letter-spacing:.1em;text-transform:uppercase;transition:all .2s}
+.epics-tab:last-child{border-right:none}
+.epics-tab.on{background:var(--acid);color:var(--black)}
+.epics-tab:hover:not(.on){color:var(--white)}
+.epics-list{padding:8px 0}
+.epic-card{padding:18px 20px;border-bottom:1px solid var(--line);cursor:pointer;transition:all .2s;position:relative}
+.epic-card:hover{background:var(--char)}
+.epic-card.sel{background:var(--char);border-left:3px solid var(--acid);padding-left:17px}
+.epic-card-meta{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gray);letter-spacing:.08em;text-transform:uppercase}
+.epic-card-meta .pct{margin-left:auto;color:var(--acid);font-weight:700}
+.epic-card-meta .status-dot{width:6px;height:6px;border-radius:50%;background:var(--acid)}
+.epic-card-meta .status-dot.in-progress{background:#FBBF24}
+.epic-card-meta .status-dot.planning{background:var(--gray)}
+.epic-card-title{font-size:13px;font-weight:700;color:var(--white);line-height:1.3;margin-bottom:6px;text-transform:uppercase;letter-spacing:-.01em}
+.epic-card-desc{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gray2);line-height:1.5;letter-spacing:.03em}
+.epic-card-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
+.epic-tag-mini{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--acid);background:var(--acid-dim);padding:2px 6px;letter-spacing:.06em;font-weight:600;text-transform:uppercase}
+.epic-detail{padding:32px;display:flex;flex-direction:column;gap:24px;overflow-y:auto;max-height:680px;background:var(--carbon)}
+.epic-detail-h{padding-bottom:20px;border-bottom:1px solid var(--line)}
+.epic-detail-meta{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gray);letter-spacing:.1em;text-transform:uppercase}
+.epic-detail-title{font-size:28px;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:1;margin-bottom:10px}
+.epic-detail-desc{font-size:13px;color:var(--gray2);line-height:1.6}
+.epic-progress-bar{margin-top:14px;height:3px;background:var(--char2);position:relative;overflow:hidden}
+.epic-progress-fill{position:absolute;top:0;left:0;height:100%;background:var(--acid);transition:width .5s}
+.epic-stories-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.epic-stories-h .field-label{margin:0}
+.epic-story{padding:14px 16px;border:1px solid var(--line);margin-bottom:8px;display:flex;align-items:flex-start;gap:12px;transition:all .2s}
+.epic-story:hover{border-color:var(--line2)}
+.epic-story.done{opacity:.55}
+.story-icon{width:24px;height:24px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:800;letter-spacing:0}
+.story-icon.done{background:var(--acid);color:var(--black)}
+.story-icon.in-progress{background:#FBBF24;color:var(--black)}
+.story-icon.next{background:transparent;border:1.5px dashed var(--acid);color:var(--acid)}
+.story-icon.queued{background:var(--char2);color:var(--gray)}
+.story-body{flex:1}
+.story-id{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gray);letter-spacing:.1em;margin-bottom:4px;font-weight:600}
+.story-title{font-size:14px;font-weight:700;color:var(--white);margin-bottom:4px;text-transform:uppercase;letter-spacing:-.01em;line-height:1.3}
+.story-d{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gray2);line-height:1.5}
+.story-status{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;flex-shrink:0;align-self:flex-start;margin-top:2px}
+.story-status.done{background:var(--acid);color:var(--black)}
+.story-status.in-progress{background:#FBBF24;color:var(--black)}
+.story-status.next{background:transparent;color:var(--acid);border:1px solid var(--acid)}
+.story-status.queued{background:var(--char2);color:var(--gray2)}
+.add-story-block{margin-top:8px;border:1.5px dashed var(--acid);padding:24px;background:var(--acid-dim);position:relative}
+.add-story-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.add-story-h .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--acid);animation:pulse-anim 1.5s ease-in-out infinite}
+.add-story-h h4{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--acid);letter-spacing:.15em;text-transform:uppercase;font-weight:800}
+.add-story-suggestions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.suggestion-btn{background:var(--black);border:1px solid var(--line2);padding:12px 14px;text-align:left;cursor:pointer;transition:all .2s;font-family:inherit}
+.suggestion-btn:hover{border-color:var(--acid);background:var(--char)}
+.suggestion-btn-h{font-size:12px;font-weight:700;color:var(--white);margin-bottom:4px;text-transform:uppercase;letter-spacing:-.01em;line-height:1.2}
+.suggestion-btn-d{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gray2);line-height:1.4;letter-spacing:.03em}
+.add-story-input{width:100%;background:var(--black);border:1px solid var(--line2);padding:12px 14px;color:var(--white);font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.5;resize:none;height:80px;outline:none;transition:border-color .2s;margin-bottom:10px}
+.add-story-input:focus{border-color:var(--acid)}
+.add-story-actions{display:flex;gap:8px}
+.add-story-btn{background:var(--acid);color:var(--black);border:none;padding:12px 20px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:800;cursor:pointer;text-transform:uppercase;letter-spacing:.12em;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.add-story-btn:hover{background:var(--white)}
+.add-story-btn.ghost{background:transparent;color:var(--acid);border:1px solid var(--acid)}
+.add-story-btn.ghost:hover{background:var(--acid);color:var(--black)}
+@keyframes pulse-anim{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.context-banner{background:var(--char);border:1px solid var(--line2);padding:14px 16px;display:flex;align-items:flex-start;gap:12px}
+.context-banner-icon{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--acid);font-weight:800;flex-shrink:0;margin-top:1px}
+.context-banner-body{flex:1}
+.context-banner-h{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--acid);letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-bottom:4px}
+.context-banner-d{font-size:12px;color:var(--gray2);line-height:1.5}
+.context-banner-d code{font-family:'JetBrains Mono',monospace;background:var(--black);color:var(--acid);padding:1px 5px;font-size:11px}
+@media(max-width:900px){
+  .epics-grid{grid-template-columns:1fr}
+  .epics-sidebar{max-height:none;border-right:none;border-bottom:1px solid var(--line)}
+  .epic-detail{max-height:none}
+  .add-story-suggestions{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#hero" class="logo"><s>&lt;REQ</s><b>UI</b><s>END_&gt;</s></a>
+  <div class="nav-links">
+    <a href="#about">ABOUT</a>
+    <a href="#pipeline">PIPELINE</a>
+    <a href="#demo">DEMO</a>
+    <a href="#epics">&Eacute;PICAS</a>
+    <a href="#sdd">SDD</a>
+    <a href="#frameworks">FRAMEWORKS</a>
+  </div>
+  <button class="nav-cta" onclick="scrollTo_('demo')">GENERAR SPEC &gt;</button>
+</nav>
+
+<section class="hero" id="hero">
+  <div class="hero-marquee">
+    <div class="marquee-track"><span><span class="marquee-dot"></span>REQ</span><span><span class="marquee-dot"></span>UI</span><span><span class="marquee-dot"></span>END</span><span><span class="marquee-dot"></span>SPEC DRIVEN DEVELOPMENT</span><span><span class="marquee-dot"></span>POWERED BY AI</span><span><span class="marquee-dot"></span>EARS NOTATION</span><span><span class="marquee-dot"></span>MULTI-FRAMEWORK</span><span><span class="marquee-dot"></span>KIRO INSPIRED</span><span><span class="marquee-dot"></span>SPEC KIT</span><span><span class="marquee-dot"></span>BMAD</span><span><span class="marquee-dot"></span>ANGULAR / REACT / VUE / NEXT</span><span><span class="marquee-dot"></span>BETA SDD V3.0</span><span><span class="marquee-dot"></span>EPICAS EN PROGRESO</span><span><span class="marquee-dot"></span>REQ</span><span><span class="marquee-dot"></span>UI</span><span><span class="marquee-dot"></span>END</span><span><span class="marquee-dot"></span>SPEC DRIVEN DEVELOPMENT</span><span><span class="marquee-dot"></span>POWERED BY AI</span><span><span class="marquee-dot"></span>EARS NOTATION</span><span><span class="marquee-dot"></span>MULTI-FRAMEWORK</span><span><span class="marquee-dot"></span>KIRO INSPIRED</span><span><span class="marquee-dot"></span>SPEC KIT</span><span><span class="marquee-dot"></span>BMAD</span><span><span class="marquee-dot"></span>ANGULAR / REACT / VUE / NEXT</span><span><span class="marquee-dot"></span>BETA SDD V3.0</span><span><span class="marquee-dot"></span>EPICAS EN PROGRESO</span></div>
+  </div>
+  <div class="hero-grid-bg"></div>
+  <div class="hero-content">
+    <div class="hero-meta">
+      <div class="hero-meta-item"><span class="marquee-dot"></span>VERSI&Oacute;N BETA &middot; SDD V3.0</div>
+      <div class="hero-meta-item">EARS &middot; KIRO &middot; SPEC KIT &middot; BMAD</div>
+      <div class="hero-meta-item">2026 &middot; LIMA, PE</div>
+    </div>
+    <div class="hero-eyebrow">SPEC DRIVEN DEVELOPMENT &middot; POWERED BY AI</div>
+    <h1 class="v2">
+      <span class="row">
+        <span class="word">REQ</span>
+        <span class="arr">&rarr;</span>
+        <span class="word">UI</span>
+        <span class="arr">&rarr;</span>
+        <span class="word">END_<span class="blink" style="color:var(--acid)">|</span></span>
+      </span>
+      <span class="row-2">Del <strong>requerimiento vago</strong> <span class="arrow-text">&rarr;</span> al <em>c&oacute;digo listo</em> en minutos.</span>
+    </h1>
+    <div class="hero-tagline">
+      <p class="hero-desc">REQUIEND convierte cualquier historia incompleta en un paquete <strong style="color:var(--white)">Ready for Dev</strong>: especificaci&oacute;n EARS, Figma prompt y scaffold multi-framework generados por IA. Encadena nuevas historias sobre &eacute;picas existentes heredando todo el contexto.</p>
+      <div class="hero-actions">
+        <button class="btn-big" onclick="scrollTo_('demo')">GENERAR SPEC <span class="arrow">&rarr;</span></button>
+        <button class="btn-big ghost" onclick="scrollTo_('epics')">VER &Eacute;PICAS</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="about" style="padding-top:80px">
+  <div class="container">
+    <div class="section-num"><span class="num">[01]</span><span class="label">ABOUT</span></div>
+    <h2 class="section-title">DONDE EL <em>SPEC</em><br>SE VUELVE <span class="outline-text">C&Oacute;DIGO.</span></h2>
+    <p class="section-lead">Cuatro formas de transformar el caos del backlog en delivery predecible. Sin reuniones de aclaraci&oacute;n. Sin retrabajo. Sin ambig&uuml;edad.</p>
+    <div class="manifesto"><div class="mblock"><div><div class="mblock-num">1</div><h3 class="mblock-title">LEER EL PULSO</h3></div><div class="mblock-desc">Detectamos el perfil del usuario (PO, Dev, QA) y mapeamos lo que ya tiene contra los 6 elementos SDD. Nada de adivinar.</div></div><div class="mblock"><div><div class="mblock-num">2</div><h3 class="mblock-title">CONSTRUIR EL CONTRATO</h3></div><div class="mblock-desc">Una pregunta por vez. Lenguaje adaptado. EARS notation autom&aacute;tica. El spec se vuelve la fuente de verdad.</div></div><div class="mblock"><div><div class="mblock-num">3</div><h3 class="mblock-title">ALINEAR EL DISE&Ntilde;O</h3></div><div class="mblock-desc">Figma o blueprint generado. Delta check contra el spec. Design tokens listos para cualquier sistema.</div></div><div class="mblock"><div><div class="mblock-num">4</div><h3 class="mblock-title">GENERAR EL C&Oacute;DIGO</h3></div><div class="mblock-desc">Framework Adapter traduce el mismo Blueprint a Angular, React, Vue o Next.js. Trazabilidad spec a c&oacute;digo en cada l&iacute;nea.</div></div></div>
+    <div class="stats-grid">
+      <div class="stat"><div class="stat-val acid">-34%</div><div class="stat-label">TIEMPO ENTREGA</div></div>
+      <div class="stat"><div class="stat-val">&lt;30m</div><div class="stat-label">TIME TO SCAFFOLD</div></div>
+      <div class="stat"><div class="stat-val acid">&gt;80%</div><div class="stat-label">READY 1ER PASE</div></div>
+      <div class="stat"><div class="stat-val">&plusmn;15%</div><div class="stat-label">PREDICTIBILIDAD</div></div>
+      <div class="stat"><div class="stat-val acid">5</div><div class="stat-label">FRAMEWORKS</div></div>
+      <div class="stat"><div class="stat-val">-80%</div><div class="stat-label">REUNIONES</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="pipeline">
+  <div class="container">
+    <div class="section-num"><span class="num">[02]</span><span class="label">PIPELINE</span></div>
+    <h2 class="section-title">CINCO FASES.<br>UN SOLO <em>FLUJO.</em></h2>
+    <p class="section-lead">Cada fase construye sobre la anterior. El spec es el contrato. El c&oacute;digo es el artefacto. Haz clic en cada fase para expandir el detalle.</p>
+    <div class="pipeline-wrap"><div class="phase-bar open" id="ph1" onclick="togglePhase('ph1')"><div class="phase-bar-num"><div class="pn">01</div><div class="pl">FASE</div></div><div class="phase-bar-content"><div class="phase-bar-title">REQ &mdash; Ingesta y an&aacute;lisis</div><div class="phase-bar-desc">Cualquier input (texto libre, correo, bullets) se transforma en diagn&oacute;stico contra los 6 elementos SDD.</div></div><div class="phase-bar-toggle">+</div></div><div class="phase-detail"><div class="dcol"><div class="dcol-head in">INPUT</div><div class="ditem">Historia vaga / correo / Slack</div><div class="ditem">Perfil auto-detectado (PO / Dev / QA)</div><div class="ditem">Constituci&oacute;n del squad</div></div><div class="dcol"><div class="dcol-head pr">PROCESO</div><div class="ditem">An&aacute;lisis sem&aacute;ntico vs 6 elementos</div><div class="ditem">Detecci&oacute;n de perfil por vocabulario</div><div class="ditem">Scoring 0-100% por dimensi&oacute;n</div></div><div class="dcol"><div class="dcol-head ou">OUTPUT</div><div class="ditem">Gap Analysis Report</div><div class="ditem">EARS violations detectadas</div><div class="ditem">Perfil persistido en contexto</div></div></div><div class="phase-bar" id="ph2" onclick="togglePhase('ph2')"><div class="phase-bar-num"><div class="pn">02</div><div class="pl">FASE</div></div><div class="phase-bar-content"><div class="phase-bar-title">SPEC &mdash; Especificaci&oacute;n completa</div><div class="phase-bar-desc">Di&aacute;logo guiado en 4 tracks. Una pregunta por vez. Gate Ready for Dev autom&aacute;tico.</div></div><div class="phase-bar-toggle">+</div></div><div class="phase-detail"><div class="dcol"><div class="dcol-head in">INPUT</div><div class="ditem">Historia analizada con perfil</div><div class="ditem">4 tracks: Funcional / UX / T&eacute;cnico / QA</div><div class="ditem">Agentes Coordinator + Implementers + Verifier</div></div><div class="dcol"><div class="dcol-head pr">PROCESO</div><div class="ditem">20+ preguntas adaptadas al perfil</div><div class="ditem"><span class="hook-tag">&gt; track-coherence-check</span></div><div class="ditem"><span class="hook-tag">&gt; ears-notation-enforcer</span></div></div><div class="dcol"><div class="dcol-head ou">OUTPUT</div><div class="ditem">requirements.md (EARS notation)</div><div class="ditem">design.md y constitution.md</div><div class="ditem">Gherkin preliminar</div></div></div><div class="phase-bar" id="ph3" onclick="togglePhase('ph3')"><div class="phase-bar-num"><div class="pn">03</div><div class="pl">FASE</div></div><div class="phase-bar-content"><div class="phase-bar-title">DESIGN &mdash; UI Blueprint y Figma Prompt</div><div class="phase-bar-desc">Spec a UI Blueprint YAML agn&oacute;stico y prompt estructurado para Figma Make, v0 o cualquier IA de prototipado.</div></div><div class="phase-bar-toggle">+</div></div><div class="phase-detail"><div class="dcol"><div class="dcol-head in">INPUT</div><div class="ditem">Spec completo de Fase 2</div><div class="ditem">Opci&oacute;n A: Blueprint desde spec</div><div class="ditem">Opci&oacute;n B: Link de Figma con extracci&oacute;n</div></div><div class="dcol"><div class="dcol-head pr">PROCESO</div><div class="ditem">Blueprint Generator</div><div class="ditem">Figma Extractor y Delta Check</div><div class="ditem"><span class="hook-tag">&gt; constitution-compliance-check</span></div></div><div class="dcol"><div class="dcol-head ou">OUTPUT</div><div class="ditem">UI Blueprint YAML</div><div class="ditem">Figma Prompt listo para copiar</div><div class="ditem">Design Tokens JSON</div></div></div><div class="phase-bar" id="ph4" onclick="togglePhase('ph4')"><div class="phase-bar-num"><div class="pn">04</div><div class="pl">FASE</div></div><div class="phase-bar-content"><div class="phase-bar-title">CODE &mdash; Scaffold multi-framework</div><div class="phase-bar-desc">El mismo Blueprint genera Angular, React MUI, Vue 3 o Next.js. Framework Adapter traduce autom&aacute;ticamente.</div></div><div class="phase-bar-toggle">+</div></div><div class="phase-detail"><div class="dcol"><div class="dcol-head in">INPUT</div><div class="ditem">UI Blueprint YAML</div><div class="ditem">Service Contracts</div><div class="ditem">Framework elegido por el equipo</div></div><div class="dcol"><div class="dcol-head pr">PROCESO</div><div class="ditem">data-table mapea a MatTable / DataGrid / v-data-table</div><div class="ditem">modal mapea a MatDialog / Dialog</div><div class="ditem"><span class="hook-tag">&gt; task-dependency-mapper</span></div></div><div class="dcol"><div class="dcol-head ou">OUTPUT</div><div class="ditem">tasks.md con waves paralelas</div><div class="ditem">Scaffold feature-based (.zip)</div><div class="ditem">Interfaces desde contratos</div></div></div><div class="phase-bar" id="ph5" onclick="togglePhase('ph5')"><div class="phase-bar-num"><div class="pn">05</div><div class="pl">FASE</div></div><div class="phase-bar-content"><div class="phase-bar-title">QA PACK &mdash; Verificaci&oacute;n ejecutable</div><div class="phase-bar-desc">Gherkin exportable, Service Readiness Map, Service Request Pack. Gate final: Ready for Dev.</div></div><div class="phase-bar-toggle">+</div></div><div class="phase-detail"><div class="dcol"><div class="dcol-head in">INPUT</div><div class="ditem">Spec t&eacute;cnico completo</div><div class="ditem">Requerimientos EARS</div><div class="ditem">Service Readiness Map</div></div><div class="dcol"><div class="dcol-head pr">PROCESO</div><div class="ditem">Gherkin Generator</div><div class="ditem">Service Gap Analyzer</div><div class="ditem"><span class="hook-tag">&gt; ready-for-dev-notification</span></div></div><div class="dcol"><div class="dcol-head ou">OUTPUT</div><div class="ditem">Gherkin .feature exportable</div><div class="ditem">Service Readiness Map</div><div class="ditem">Squad notificado + Ready for Dev</div></div></div></div>
+  </div>
+</section>
+
+<section class="section" id="demo">
+  <div class="container">
+    <div class="section-num"><span class="num">[03]</span><span class="label">DEMO INTERACTIVO</span></div>
+    <h2 class="section-title">ESCRIBE UNA<br><em>HISTORIA.</em></h2>
+    <p class="section-lead">Selecciona un ejemplo o escribe tu propia historia. REQUIEND ejecuta el pipeline completo en vivo: spec EARS, Gherkin, Figma prompt y c&oacute;digo en cuatro frameworks.</p>
+    <div class="demo-wrap">
+      <div class="demo-tb">
+        <div class="dot" style="background:#FF3366"></div>
+        <div class="dot" style="background:#FBBF24"></div>
+        <div class="dot" style="background:var(--acid)"></div>
+        <span class="demo-tb-title">requiend &middot; spec_generator &middot; v3.0</span>
+        <span class="demo-tb-tag">SDD PIPELINE</span>
+      </div>
+      <div class="demo-grid">
+        <div class="demo-input">
+          <div>
+            <div class="field-label">[ EJEMPLOS R&Aacute;PIDOS ]</div>
+            <button class="example-btn on" onclick="setExample(0)">&gt; Alertas de consumos no reconocidos</button>
+            <button class="example-btn" onclick="setExample(1)">&gt; Bloqueo temporal de tarjeta</button>
+            <button class="example-btn" onclick="setExample(2)">&gt; Historial de movimientos con filtros</button>
+          </div>
+          <div>
+            <div class="field-label">[ TU HISTORIA ]</div>
+            <textarea class="story-textarea" id="story-input" placeholder="Como [rol] quiero [accion] para [beneficio]..."></textarea>
+          </div>
+          <button class="gen-btn" id="gen-btn" onclick="runDemo()">
+            <span id="gen-icon">&gt;</span><span id="gen-text">EJECUTAR PIPELINE</span>
+          </button>
+          <div>
+            <div class="field-label">[ PROGRESO ]</div>
+            <div class="steps-list">
+              <div id="st0" class="step"><span class="step-num">1</span>An&aacute;lisis de gaps (REQ)</div>
+              <div id="st1" class="step"><span class="step-num">2</span>EARS notation (SPEC)</div>
+              <div id="st2" class="step"><span class="step-num">3</span>Functional Spec</div>
+              <div id="st3" class="step"><span class="step-num">4</span>Figma Prompt</div>
+              <div id="st4" class="step"><span class="step-num">5</span>C&oacute;digo multi-fw</div>
+              <div id="st5" class="step"><span class="step-num">6</span>QA Pack + Gate</div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-output">
+          <div id="out-empty" class="out-empty">
+            <div class="out-empty-i">&gt;_</div>
+            <p class="out-empty-p">SELECCIONA UN EJEMPLO O ESCRIBE UNA HISTORIA Y EJECUTA EL PIPELINE</p>
+          </div>
+          <div id="out-content" style="display:none;flex-direction:column;gap:14px;flex:1">
+            <div class="out-tabs">
+              <button class="otab on" onclick="showTab('spec')">SPEC / EARS</button>
+              <button class="otab" onclick="showTab('gherkin')">QA / GHERKIN</button>
+              <button class="otab" onclick="showTab('figma')">FIGMA PROMPT</button>
+              <button class="otab" onclick="showTab('code')">C&Oacute;DIGO</button>
+              <button class="otab" onclick="showTab('gate')">GATE</button>
+            </div>
+            <div id="tab-spec" class="code-area"></div>
+            <div id="tab-gherkin" class="code-area" style="display:none"></div>
+            <div id="tab-figma" style="display:none;flex-direction:column;gap:10px;flex:1">
+              <div class="figma-block">
+                <div class="figma-head">
+                  <h4>FIGMA PROMPT &mdash; FIGMA MAKE / V0 / CUALQUIER IA</h4>
+                  <button class="copy-btn" onclick="copyFigma()">COPIAR</button>
+                </div>
+                <pre class="figma-text" id="figma-text"></pre>
+              </div>
+            </div>
+            <div id="tab-code" style="display:none;flex-direction:column;gap:10px;flex:1">
+              <div class="fw-tabs">
+                <button class="fwtab on" onclick="setFw('angular')">ANGULAR</button>
+                <button class="fwtab" onclick="setFw('react')">REACT+MUI</button>
+                <button class="fwtab" onclick="setFw('vue')">VUE 3</button>
+                <button class="fwtab" onclick="setFw('nextjs')">NEXT.JS</button>
+              </div>
+              <div class="code-area" id="code-display"></div>
+            </div>
+            <div id="tab-gate" style="display:none">
+              <div class="gate-card">
+                <div class="gate-mark">[OK]</div>
+                <div class="gate-h">READY FOR DEV</div>
+                <div class="gate-p">6 ELEMENTOS SDD CUBIERTOS &middot; CONSTITUCI&Oacute;N RESPETADA &middot; SQUAD NOTIFICADO</div>
+                <div class="gate-chips">
+                  <span class="gchip">OUTCOMES</span>
+                  <span class="gchip">SCOPE</span>
+                  <span class="gchip">CONSTRAINTS</span>
+                  <span class="gchip">DECISIONS</span>
+                  <span class="gchip">TASKS</span>
+                  <span class="gchip">VERIFY</span>
+                </div>
+              </div>
+              <div class="hooks-list">
+                <div class="hooks-list-h">[ AGENT HOOKS EJECUTADOS ]</div>
+                <span class="hook-pill">track-coherence-check OK</span>
+                <span class="hook-pill">ears-notation-enforcer OK</span>
+                <span class="hook-pill">constitution-compliance-check OK</span>
+                <span class="hook-pill">task-dependency-mapper OK</span>
+                <span class="hook-pill">ready-for-dev-notification OK</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="epics">
+  <div class="container">
+    <div class="section-num"><span class="num">[04]</span><span class="label">&Eacute;PICAS EN CURSO</span></div>
+    <h2 class="section-title">CONTINUAR DESDE<br>DONDE <em>LO DEJASTE.</em></h2>
+    <p class="section-lead">Cada &eacute;pica tiene un contexto vivo: constituci&oacute;n del squad, design.md, service contracts, decisiones previas. Cuando agregas una nueva historia a una &eacute;pica, REQUIEND hereda <strong style="color:var(--white)">todo</strong> ese contexto autom&aacute;ticamente. No empiezas de cero. Construyes sobre lo construido.</p>
+    <div class="epics-shell">
+      <div class="epics-tb">
+        <div class="dot" style="background:#FF3366"></div>
+        <div class="dot" style="background:#FBBF24"></div>
+        <div class="dot" style="background:var(--acid)"></div>
+        <span class="demo-tb-title">requiend &middot; epic_manager &middot; v3.0</span>
+        <span class="demo-tb-tag">EPIC CONTEXT</span>
+      </div>
+      <div class="epics-grid">
+        <div class="epics-sidebar">
+          <div class="epics-tabs">
+            <button class="epics-tab on" onclick="switchEpicTab('active')">ACTIVAS</button>
+            <button class="epics-tab" onclick="switchEpicTab('completed')">COMPLETADAS</button>
+          </div>
+          <div class="epics-list" id="epics-list"></div>
+        </div>
+        <div class="epic-detail" id="epic-detail"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="sdd">
+  <div class="container">
+    <div class="section-num"><span class="num">[05]</span><span class="label">FUNDAMENTOS SDD</span></div>
+    <h2 class="section-title">SEIS ELEMENTOS<br>QUE NO PUEDEN <em>FALTAR.</em></h2>
+    <p class="section-lead">Si alguno est&aacute; abierto, la IA lo rellenar&aacute; por su cuenta &mdash; de maneras que no te van a gustar. Cada uno construye un slice del contrato.</p>
+    <div class="elements-grid"><div class="element"><div class="el-num">01</div><h3 class="el-title">OUTCOMES</h3><p class="el-desc">Resultados observables. No 'construir el m&oacute;dulo'. Sino: qu&eacute; puede hacer el usuario cuando el trabajo est&eacute; listo.</p></div><div class="element"><div class="el-num">02</div><h3 class="el-title">SCOPE</h3><p class="el-desc">In y expl&iacute;citamente out. La lista de fuera de alcance importa tanto como la lista dentro.</p></div><div class="element"><div class="el-num">03</div><h3 class="el-title">CONSTRAINTS</h3><p class="el-desc">Reglas de negocio, l&iacute;mites t&eacute;cnicos, seguridad, auditor&iacute;a. No deducibles por la IA desde el contexto.</p></div><div class="element"><div class="el-num">04</div><h3 class="el-title">DECISIONS</h3><p class="el-desc">Decisiones ya tomadas. Evita que la IA rehaga decisiones de arquitectura o UX que el equipo ya resolvi&oacute;.</p></div><div class="element"><div class="el-num">05</div><h3 class="el-title">TASKS</h3><p class="el-desc">Descomposici&oacute;n ejecutable. Demasiado grande satura al agente, demasiado peque&ntilde;o pierde contexto.</p></div><div class="element"><div class="el-num">06</div><h3 class="el-title">VERIFY</h3><p class="el-desc">Gates ejecutables. Pasa el contrato EARS, los escenarios Gherkin y la Constituci&oacute;n del squad.</p></div></div>
+    <div style="margin-top:120px">
+      <div class="section-num"><span class="num">[05.A]</span><span class="label">FLUJO DE COMANDOS &middot; INSPIRADO EN SPEC KIT</span></div>
+      <h3 class="section-title" style="font-size:clamp(2rem,5vw,4rem)">SIETE COMANDOS.<br>UN PIPELINE.</h3>
+      <div class="cmds-grid"><div class="cmd-cell"><span class="cmd-step">01</span><span class="cmd-n">/constitution</span><div class="cmd-d">Principios del squad</div></div><div class="cmd-cell"><span class="cmd-step">02</span><span class="cmd-n">/specify</span><div class="cmd-d">EARS requirements</div></div><div class="cmd-cell"><span class="cmd-step">03</span><span class="cmd-n">/clarify</span><div class="cmd-d">Resolver ambig&uuml;edades</div></div><div class="cmd-cell"><span class="cmd-step">04</span><span class="cmd-n">/plan</span><div class="cmd-d">design.md t&eacute;cnico</div></div><div class="cmd-cell"><span class="cmd-step">05</span><span class="cmd-n">/tasks</span><div class="cmd-d">tasks.md con waves</div></div><div class="cmd-cell"><span class="cmd-step">06</span><span class="cmd-n">/analyze</span><div class="cmd-d">Validar coherencia</div></div><div class="cmd-cell"><span class="cmd-step">07</span><span class="cmd-n">/implement</span><div class="cmd-d">Scaffold multi-fw</div></div></div>
+    </div>
+    <div style="margin-top:120px">
+      <div class="section-num"><span class="num">[05.B]</span><span class="label">NIVELES DE RIGOR</span></div>
+      <h3 class="section-title" style="font-size:clamp(2rem,5vw,4rem)">ELIGE TU<br><em>GOBERNANZA.</em></h3>
+      <p class="section-lead">No todos los proyectos requieren el mismo nivel. REQUIEND soporta los tres niveles del espectro SDD.</p>
+      <div class="rigor-grid"><div class="rigor-cell"><span class="rigor-tag">L1</span><h3 class="rigor-t">SPEC-FIRST</h3><p class="rigor-d">El spec viene antes del c&oacute;digo y restringe lo que la IA genera. El c&oacute;digo sigue siendo el entregable principal.</p><div class="rigor-when"><b>Cu&aacute;ndo usarlo</b>Punto de partida para la mayor&iacute;a de equipos. Features nuevas, squads &aacute;giles.</div></div><div class="rigor-cell featured"><span class="rigor-tag">L2 &middot; RECOMENDADO</span><h3 class="rigor-t">SPEC-ANCHORED</h3><p class="rigor-d">A&ntilde;ade capas de gobernanza, restricciones constitucionales y checkpoints de supervisi&oacute;n humana antes de hacer merge.</p><div class="rigor-when"><b>Cu&aacute;ndo usarlo</b>Requisitos regulatorios (SBS, auditor&iacute;a), m&uacute;ltiples equipos coordinando, banca.</div></div><div class="rigor-cell"><span class="rigor-tag">L3</span><h3 class="rigor-t">SPEC-AS-SOURCE</h3><p class="rigor-d">El spec literalmente se convierte en c&oacute;digo fuente. M&aacute;xima trazabilidad, requiere cambios profundos de workflow.</p><div class="rigor-when"><b>Cu&aacute;ndo usarlo</b>Dominios muy estables, sistemas de larga vida donde el drift es muy costoso.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="frameworks">
+  <div class="container">
+    <div class="section-num"><span class="num">[06]</span><span class="label">MULTI-FRAMEWORK</span></div>
+    <h2 class="section-title">UN SPEC.<br>CUALQUIER <em>FRAMEWORK.</em></h2>
+    <p class="section-lead">El Framework Adapter traduce el mismo UI Blueprint a cualquier stack. Haz clic en un framework para ver el c&oacute;digo generado.</p>
+    <div class="fw-list"><div class="fw-tile sel" onclick="previewFw('angular')"><div class="fw-ic">A</div><div class="fw-name">ANGULAR 17</div><div class="fw-tag">MatTable, MatDialog</div></div><div class="fw-tile" onclick="previewFw('react')"><div class="fw-ic">R</div><div class="fw-name">REACT + MUI</div><div class="fw-tag">DataGrid, Dialog</div></div><div class="fw-tile" onclick="previewFw('vue')"><div class="fw-ic">V</div><div class="fw-name">VUE 3</div><div class="fw-tag">v-data-table</div></div><div class="fw-tile" onclick="previewFw('nextjs')"><div class="fw-ic">N</div><div class="fw-name">NEXT.JS 14</div><div class="fw-tag">TanStack, Radix</div></div><div class="fw-tile" onclick="previewFw('other')"><div class="fw-ic">+</div><div class="fw-name">M&Aacute;S</div><div class="fw-tag">Via adapter</div></div></div>
+    <div class="fw-preview">
+      <div class="fw-preview-h">
+        <div class="dot" style="background:#FF3366"></div>
+        <div class="dot" style="background:#FBBF24"></div>
+        <div class="dot" style="background:var(--acid)"></div>
+        <span class="demo-tb-title" id="fw-preview-name">angular_17_material.component.ts</span>
+        <span class="demo-tb-tag">GENERATED</span>
+      </div>
+      <div class="fw-preview-b" id="fw-preview-body"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-grid">
+    <div>
+      <h2 class="foot-cta-h">&iquest;LISTO PARA<br>LANZAR TU PRIMER<br><em>SPEC?</em></h2>
+      <button class="foot-btn" onclick="scrollTo_('demo')">EMPEZAR AHORA <span class="arrow">&rarr;</span></button>
+    </div>
+    <div>
+      <div class="logo" style="margin-bottom:24px"><s>&lt;REQ</s><b>UI</b><s>END_&gt;</s></div>
+      <p style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--gray2);letter-spacing:.1em;text-transform:uppercase;line-height:1.7">SPEC DRIVEN DEVELOPMENT<br>POWERED BY AI<br>MENOS REUNIONES &middot; MEJOR ESTIMACI&Oacute;N &middot; M&Aacute;S DELIVERY</p>
+    </div>
+  </div>
+  <div class="foot-meta">
+    <div class="foot-meta-l">
+      <span>REQ &rarr; UI &rarr; END</span>
+      <span>SDD V3.0</span>
+      <span>EARS &middot; SPEC KIT &middot; KIRO &middot; BMAD</span>
+      <span>ANGULAR &middot; REACT &middot; VUE &middot; NEXT.JS</span>
+    </div>
+    <span>BETA 2026</span>
+  </div>
+</footer>
+
+<script id="requiend-data" type="application/json">{"examples": ["Como asesor de contact center, quiero ver y gestionar las alertas de consumos no reconocidos del cliente para responder rapidamente a posibles fraudes y registrar la decision.", "Como cliente, quiero bloquear mi tarjeta temporalmente desde la app cuando la extravie, para proteger mi dinero mientras la encuentro o solicito una nueva.", "Como analista de operaciones, quiero ver el historial de movimientos de cuentas de ahorro con filtros de fecha y monto para responder consultas del cliente en tiempo real."], "spec": ["Ly8gR0VORVJBVEVEIEJZIFJFUVVJRU5EIC0gU3BlYzogUkVRLTIwMjQtMDAxCi8vIEVzdGFkbzogUmVhZHkgZm9yIERldiB8IEZyYW1ld29yazogQW5ndWxhciAxNwoKIyByZXF1aXJlbWVudHMubWQgLSBBbGVydGFzIGRlIGNvbnN1bW9zIG5vIHJlY29ub2NpZG9zCgojIyBIaXN0b3JpYSBkZSB1c3VhcmlvCkNvbW8gICBhc2Vzb3IgZGUgY29udGFjdCBjZW50ZXIKUXVpZXJvIHZlciB5IGdlc3Rpb25hciBhbGVydGFzIGRlIGNvbnN1bW9zIG5vIHJlY29ub2NpZG9zClBhcmEgICByZXNwb25kZXIgcmFwaWRhbWVudGUgYSBwb3NpYmxlcyBmcmF1ZGVzIGRlbCBjbGllbnRlCgojIyBBbGNhbmNlCklOQ0xVWUUgIExpc3RhZG8gZmlsdHJhZG8gLiBEZXRhbGxlIC4gUmVnaXN0cm8gZGUgZGVjaXNpb24KRVhDTFVZRSAgQ3JlYWNpb24gbWFudWFsIGRlIGFsZXJ0YXMgLiBSZXBvcnRlcyBkZSBmcmF1ZGUKCiMjIFJlcXVlcmltaWVudG9zIEVBUlMKClJRLTAwMSBbU1RBVEUtRFJJVkVOXQpXaGlsZSBlbCBhc2Vzb3IgdGllbmUgcm9sIEFTRVNPUl9DT01FUkNJQUwsCnRoZSBzeXN0ZW0gc2hhbGwgbW9zdHJhciBhbGVydGFzIGZpbHRyYWRhcwphIGxvcyB1bHRpbW9zIDkwIGRpYXMuCgpSUS0wMDIgW0VWRU5ULURSSVZFTl0KV2hlbiBlbCBhc2Vzb3IgcmVnaXN0cmEgbGEgZGVjaXNpb24gZGVsIGNsaWVudGUsCnRoZSBzeXN0ZW0gc2hhbGwgYWN0dWFsaXphciBlbCBlc3RhZG8gZW4gdGllbXBvIHJlYWwKc2luIHJlY2FyZ2FyIGxhIHBhZ2luYS4KClJRLTAwMyBbVU5XQU5URUQgQkVIQVZJT1JdCklmIGVsIHNlcnZpY2lvIGRldnVlbHZlIGVycm9yIDV4eCwKdGhlIHN5c3RlbSBzaGFsbCBtb3N0cmFyIGJhbm5lciBkZSBlcnJvcgpjb24gbWVuc2FqZSBkZXNjcmlwdGl2byB5IGJvdG9uIFJlaW50ZW50YXIuCgpSUS0wMDQgW1VCSVFVSVRPVVNdClRoZSBzeXN0ZW0gc2hhbGwgcmVnaXN0cmFyIGVuIGF1ZGl0b3JpYQp0b2RhIGFjY2lvbiBkZSBlc2NyaXR1cmEgY29uIHVzZXJJZCwKYWxlcnRhSWQgeSB0aW1lc3RhbXAuCgojIyBFc3RhZG9zIGRlIFVJCkxPQURJTkcgICAtPiBTa2VsZXRvbiBkZSB0YWJsYSAobWluLiAyMDBtcykKRU1QVFkgICAgIC0+ICJTaW4gYWxlcnRhcyB2aWdlbnRlcyIgKyBpY29ubyBiZWxsLW9mZgpFUlJPUiAgICAgLT4gQmFubmVyICsgYWNjaW9uIFJlaW50ZW50YXIKUE9QVUxBVEVEIC0+IFRhYmxhIGNvbiBkYXRvcyBjb21wbGV0b3MKU1VDQ0VTUyAgIC0+IFRvYXN0IGRlIGNvbmZpcm1hY2lvbg==", "Ly8gR0VORVJBVEVEIEJZIFJFUVVJRU5EIC0gU3BlYzogUkVRLTIwMjQtMDAyCi8vIEVzdGFkbzogUmVhZHkgZm9yIERldgoKIyByZXF1aXJlbWVudHMubWQgLSBCbG9xdWVvIHRlbXBvcmFsIGRlIHRhcmpldGEKCiMjIEhpc3RvcmlhIGRlIHVzdWFyaW8KQ29tbyAgIGNsaWVudGUKUXVpZXJvIGJsb3F1ZWFyIG1pIHRhcmpldGEgdGVtcG9yYWxtZW50ZSBkZXNkZSBsYSBhcHAKUGFyYSAgIHByb3RlZ2VyIG1pIGRpbmVybyBzaSBsYSBleHRyYXZpbwoKIyMgQWxjYW5jZQpJTkNMVVlFICBCbG9xdWVvIC4gRGVzYmxvcXVlbyAuIENvbmZpcm1hY2lvbgpFWENMVVlFICBDYW5jZWxhY2lvbiBkZWZpbml0aXZhIC4gR2VzdGlvbiBkZSByZWVtcGxhem9zCgojIyBSZXF1ZXJpbWllbnRvcyBFQVJTCgpSUS0wMDEgW0VWRU5ULURSSVZFTl0KV2hlbiBlbCBjbGllbnRlIGNvbmZpcm1hIGVsIGJsb3F1ZW8gdGVtcG9yYWwsCnRoZSBzeXN0ZW0gc2hhbGwgY2FtYmlhciBlbCBlc3RhZG8gYSBCTE9RVUVBREEKeSBtb3N0cmFyIGNvbmZpcm1hY2lvbiBlbiBwYW50YWxsYS4KClJRLTAwMiBbU1RBVEUtRFJJVkVOXQpXaGlsZSBsYSB0YXJqZXRhIGVzdGEgZW4gZXN0YWRvIEJMT1FVRUFEQSwKdGhlIHN5c3RlbSBzaGFsbCBtb3N0cmFyIGJhZGdlIHZpc3VhbAoiQmxvcXVlbyBhY3Rpdm8iIGNvbiBvcGNpb24gZGUgZGVzYmxvcXVlYXIuCgpSUS0wMDMgW1VOV0FOVEVEIEJFSEFWSU9SXQpJZiBlbCBzZXJ2aWNpbyBkZSBibG9xdWVvIGRldnVlbHZlIGVycm9yLAp0aGUgc3lzdGVtIHNoYWxsIG1vc3RyYXIgbWVuc2FqZSBkZSBlcnJvcgp5IG1hbnRlbmVyIGVsIGVzdGFkbyBhbnRlcmlvciBzaW4gY2FtYmlvcy4KClJRLTAwNCBbVUJJUVVJVE9VU10KVGhlIHN5c3RlbSBzaGFsbCBub3RpZmljYXIgYWwgY2xpZW50ZQp2aWEgcHVzaC9TTVMgYWwgY29tcGxldGFyIGNhZGEgb3BlcmFjaW9uLg==", "Ly8gR0VORVJBVEVEIEJZIFJFUVVJRU5EIC0gU3BlYzogUkVRLTIwMjQtMDAzCi8vIEVzdGFkbzogUmVhZHkgZm9yIERldgoKIyByZXF1aXJlbWVudHMubWQgLSBIaXN0b3JpYWwgZGUgbW92aW1pZW50b3MKCiMjIEhpc3RvcmlhIGRlIHVzdWFyaW8KQ29tbyAgIGFuYWxpc3RhIGRlIG9wZXJhY2lvbmVzClF1aWVybyB2ZXIgaGlzdG9yaWFsIGRlIG1vdmltaWVudG9zIGNvbiBmaWx0cm9zClBhcmEgICByZXNwb25kZXIgY29uc3VsdGFzIGRlbCBjbGllbnRlIGVuIHRpZW1wbyByZWFsCgojIyBBbGNhbmNlCklOQ0xVWUUgIEhpc3RvcmlhbCBmaWx0cmFkbyBwb3IgZmVjaGEgeSBtb250byAuIERldGFsbGUKRVhDTFVZRSAgRGVzY2FyZ2EgZGUgaW5mb3JtYWNpb24gLiBFeHBvcnRhY2lvbiBhIEV4Y2VsCgojIyBSZXF1ZXJpbWllbnRvcyBFQVJTCgpSUS0wMDEgW0VWRU5ULURSSVZFTl0KV2hlbiBlbCBhbmFsaXN0YSBhcGxpY2EgdW4gZmlsdHJvIGRlIGZlY2hhIG8gbW9udG8sCnRoZSBzeXN0ZW0gc2hhbGwgYWN0dWFsaXphciBsYSB0YWJsYQpzaW4gcmVjYXJnYXIgbGEgcGFnaW5hLgoKUlEtMDAyIFtTVEFURS1EUklWRU5dCldoaWxlIGxhIGNvbnN1bHRhIGVzdGEgZW4gY3Vyc28sCnRoZSBzeXN0ZW0gc2hhbGwgbW9zdHJhciBza2VsZXRvbiBkZSB0YWJsYQpwb3IgdW4gbWluaW1vIGRlIDIwMG1zLgoKUlEtMDAzIFtVTldBTlRFRCBCRUhBVklPUl0KSWYgbm8gaGF5IG1vdmltaWVudG9zIGVuIGVsIHJhbmdvIHNlbGVjY2lvbmFkbywKdGhlIHN5c3RlbSBzaGFsbCBtb3N0cmFyIGVzdGFkbyB2YWNpbwpjb24gbWVuc2FqZSAiU2luIG1vdmltaWVudG9zIGVuIGVsIHBlcmlvZG8iLg=="], "gherkin": ["IyBHRU5FUkFURUQgQlkgUkVRVUlFTkQgLSBRQSBQYWNrOiBSRVEtMjAyNC0wMDEKCkZlYXR1cmU6IEdlc3Rpb24gZGUgYWxlcnRhcyBkZSBjb25zdW1vcyBubyByZWNvbm9jaWRvcwogIENvbW8gYXNlc29yIGNvbWVyY2lhbAogIFF1aWVybyB2ZXIgeSBnZXN0aW9uYXIgYWxlcnRhcyBkZSBjb25zdW1vcwoKICBCYWNrZ3JvdW5kOgogICAgR2l2ZW4gZWwgYXNlc29yIGVzdGEgYXV0ZW50aWNhZG8gY29uIHJvbCBBU0VTT1JfQ09NRVJDSUFMCiAgICBBbmQgZWwgY2xpZW50ZSBDTEktMDAxIGV4aXN0ZSBlbiBlbCBzaXN0ZW1hCgogIFNjZW5hcmlvOiBWZXIgYWxlcnRhcyB2aWdlbnRlcyBkZWwgY2xpZW50ZQogICAgR2l2ZW4gZWwgY2xpZW50ZSB0aWVuZSAzIGFsZXJ0YXMgdmlnZW50ZXMKICAgIFdoZW4gZWwgYXNlc29yIGFjY2VkZSBhIGxhIHNlY2Npb24gZGUgYWxlcnRhcwogICAgVGhlbiB2ZSBsYSB0YWJsYSBjb24gMyBmaWxhcwogICAgQW5kIGNhZGEgZmlsYSBtdWVzdHJhOiB0aXBvLCBjb21lcmNpbywgbW9udG8sIGZlY2hhCgogIFNjZW5hcmlvOiBSZWdpc3RyYXIgZGVjaXNpb24gbm8gcmVjb25vY2UKICAgIEdpdmVuIGVsIGFzZXNvciB2ZSB1bmEgYWxlcnRhIGVuIGVzdGFkbyBWSUdFTlRFCiAgICBXaGVuIHNlbGVjY2lvbmEgIlJlZ2lzdHJhciBkZWNpc2lvbiIKICAgIEFuZCBlbGlnZSBsYSBvcGNpb24gIk5vIHJlY29ub2NlIgogICAgQW5kIGNvbmZpcm1hIGVuIGVsIGRpYWxvZ28KICAgIFRoZW4gZWwgZXN0YWRvIGNhbWJpYSBhIFBST0NFU0FEQQogICAgQW5kIGFwYXJlY2UgdG9hc3QgIkRlY2lzaW9uIHJlZ2lzdHJhZGEgZXhpdG9zYW1lbnRlIgoKICBTY2VuYXJpbzogQ0IwMSBDbGllbnRlIHNpbiBhbGVydGFzCiAgICBHaXZlbiBlbCBjbGllbnRlIENMSS0wMDIgbm8gdGllbmUgYWxlcnRhcyB2aWdlbnRlcwogICAgV2hlbiBlbCBhc2Vzb3IgYWNjZWRlIGEgbGEgc2VjY2lvbgogICAgVGhlbiBzZSBtdWVzdHJhIGVsIGVzdGFkbyB2YWNpbwogICAgQW5kIGVsIG1lbnNhamUgZXMgIlNpbiBhbGVydGFzIHZpZ2VudGVzIgoKICBTY2VuYXJpbzogQ0IwMiBFcnJvciBhbCBjYXJnYXIKICAgIEdpdmVuIGVsIHNlcnZpY2lvIGRldnVlbHZlIGVycm9yIDUwMAogICAgV2hlbiBlbCBhc2Vzb3IgYWNjZWRlIGEgbGEgc2VjY2lvbgogICAgVGhlbiBzZSBtdWVzdHJhIGVsIGJhbm5lciBkZSBlcnJvcgogICAgQW5kIGVsIGJvdG9uICJSZWludGVudGFyIiBlc3RhIHZpc2libGU=", "IyBHRU5FUkFURUQgQlkgUkVRVUlFTkQgLSBRQSBQYWNrOiBSRVEtMjAyNC0wMDIKCkZlYXR1cmU6IEJsb3F1ZW8gdGVtcG9yYWwgZGUgdGFyamV0YQoKICBTY2VuYXJpbzogQmxvcXVlYXIgdGFyamV0YSBleGl0b3NhbWVudGUKICAgIEdpdmVuIGVsIGNsaWVudGUgdGllbmUgdGFyamV0YSBlbiBlc3RhZG8gQUNUSVZBCiAgICBXaGVuIHNlbGVjY2lvbmEgIkJsb3F1ZWFyIHRlbXBvcmFsbWVudGUiCiAgICBBbmQgY29uZmlybWEgbGEgYWNjaW9uCiAgICBUaGVuIGVsIGVzdGFkbyBjYW1iaWEgYSBCTE9RVUVBREEKICAgIEFuZCBzZSBtdWVzdHJhIGNvbmZpcm1hY2lvbiBlbiBwYW50YWxsYQogICAgQW5kIGVsIGNsaWVudGUgcmVjaWJlIG5vdGlmaWNhY2lvbiBwdXNoL1NNUwoKICBTY2VuYXJpbzogRGVzYmxvcXVlYXIgdGFyamV0YQogICAgR2l2ZW4gbGEgdGFyamV0YSBlc3RhIGVuIGVzdGFkbyBCTE9RVUVBREEKICAgIFdoZW4gZWwgY2xpZW50ZSBzZWxlY2Npb25hICJEZXNibG9xdWVhciIKICAgIEFuZCBjb25maXJtYQogICAgVGhlbiBlbCBlc3RhZG8gdnVlbHZlIGEgQUNUSVZBCgogIFNjZW5hcmlvOiBFcnJvciBhbCBibG9xdWVhcgogICAgR2l2ZW4gZWwgc2VydmljaW8gZGV2dWVsdmUgZXJyb3IKICAgIFdoZW4gZWwgY2xpZW50ZSBjb25maXJtYSBlbCBibG9xdWVvCiAgICBUaGVuIHNlIG11ZXN0cmEgbWVuc2FqZSBkZSBlcnJvcgogICAgQW5kIGxhIHRhcmpldGEgbWFudGllbmUgc3UgZXN0YWRvIGFudGVyaW9y", "IyBHRU5FUkFURUQgQlkgUkVRVUlFTkQgLSBRQSBQYWNrOiBSRVEtMjAyNC0wMDMKCkZlYXR1cmU6IEhpc3RvcmlhbCBkZSBtb3ZpbWllbnRvcyBjb24gZmlsdHJvcwoKICBTY2VuYXJpbzogVmVyIG1vdmltaWVudG9zIGNvbiBmaWx0cm8gZGUgZmVjaGEKICAgIEdpdmVuIGVsIGFuYWxpc3RhIGFjY2VkZSBhbCBoaXN0b3JpYWwKICAgIFdoZW4gYXBsaWNhIGZpbHRybzogdWx0aW1vcyAzMCBkaWFzCiAgICBUaGVuIHZlIHNvbG8gbW92aW1pZW50b3MgZGVsIHBlcmlvZG8gc2VsZWNjaW9uYWRvCgogIFNjZW5hcmlvOiBTaW4gbW92aW1pZW50b3MgZW4gZWwgcGVyaW9kbwogICAgR2l2ZW4gbm8gaGF5IG1vdmltaWVudG9zIGVuIGVsIHJhbmdvCiAgICBXaGVuIGVsIGFuYWxpc3RhIGFwbGljYSBlbCBmaWx0cm8KICAgIFRoZW4gdmUgZWwgZXN0YWRvIHZhY2lvCiAgICBBbmQgZWwgbWVuc2FqZSBlcyAiU2luIG1vdmltaWVudG9zIGVuIGVsIHBlcmlvZG8iCgogIFNjZW5hcmlvOiBGaWx0cm8gcG9yIG1vbnRvIG1pbmltbwogICAgR2l2ZW4gZWwgYW5hbGlzdGEgdGllbmUgbW92aW1pZW50b3MgdmFyaWFkb3MKICAgIFdoZW4gZmlsdHJhIHBvciBtb250byBtYXlvciBhIFMvLiAxMDAwCiAgICBUaGVuIHNvbG8gdmUgdHJhbnNhY2Npb25lcyBxdWUgc3VwZXJhbiBlc2UgbW9udG8="], "figma": ["RGlzZW5hIHVuIHByb3RvdGlwbyBkZSBVSSBlbiBBbmd1bGFyIE1hdGVyaWFsIChEZXNpZ24gU3lzdGVtIE5PRE8gLSBJbnRlcmJhbmspOgoKIyMgQ29udGV4dG8KLSBUaXBvOiBGdW5jaW9uYWxpZGFkIG51ZXZhCi0gVGl0dWxvOiBHZXN0aW9uIGRlIGFsZXJ0YXMgZGUgY29uc3Vtb3Mgbm8gcmVjb25vY2lkb3MKLSBBY3RvcjogQXNlc29yIGRlIGNvbnRhY3QgY2VudGVyCi0gT2JqZXRpdm86IFZlciB5IGdlc3Rpb25hciBhbGVydGFzIGRlIHBvc2libGUgZnJhdWRlCi0gVmFsb3I6IFJlc3BvbmRlciByYXBpZG8gYWwgY2xpZW50ZQoKIyMgQWxjYW5jZSB2aXN1YWwKLSBJTkNMVVlFOiBMaXN0YWRvIGNvbiBmaWx0cm9zLCBkZXRhbGxlIGVuIG1vZGFsLAogIHJlZ2lzdHJvIGRlIGRlY2lzaW9uIGRlbCBjbGllbnRlCi0gRVhDTFVZRTogQ3JlYWNpb24gbWFudWFsLCByZXBvcnRlcwoKIyMgRmx1am8gcHJpbmNpcGFsCjEuIEFzZXNvciBhYnJlIGZpY2hhIGRlbCBjbGllbnRlCjIuIE5hdmVnYSBhIHNlY2Npb24gIkFsZXJ0YXMgZGUgY29uc3Vtb3MiCjMuIFZlIHRhYmxhIGZpbHRyYWRhICh1bHRpbW9zIDkwIGRpYXMpCjQuIENsaWMgZW4gZmlsYSBhYnJlIG1vZGFsIGRlIGRldGFsbGUKNS4gU2VsZWNjaW9uYSBkZWNpc2lvbjogcmVjb25vY2UgLyBubyByZWNvbm9jZQo2LiBDb25maXJtYSB5IHZlIHRvYXN0IGRlIGV4aXRvCgojIyBDb21wb25lbnRlcyBBbmd1bGFyIE1hdGVyaWFsCi0gTWF0VGFibGU6IHRpcG8sIGNvbWVyY2lvLCBtb250bywgZmVjaGEsIHRhcmpldGEsIGFjY2lvbmVzCi0gTWF0UGFnaW5hdG9yIChjdXJzb3ItYmFzZWQsIHBhZ2Ugc2l6ZSAyMCkKLSBNYXREYXRlUmFuZ2VQaWNrZXIgcGFyYSBmaWx0cm8gZGUgZmVjaGEKLSBNYXRTZWxlY3QgcGFyYSB0aXBvIGRlIGFsZXJ0YQotIE1hdERpYWxvZyBwYXJhIG1vZGFsIGRlIGRlY2lzaW9uCi0gTWF0Q2hpcExpc3Rib3g6ICJSZWNvbm9jZSIgLyAiTm8gcmVjb25vY2UiCi0gTWF0U25hY2tCYXIgcGFyYSB0b2FzdAoKIyMgRXN0YWRvcyBVSSBvYmxpZ2F0b3Jpb3MKLSBMT0FESU5HOiBza2VsZXRvbiBkZSB0YWJsYQotIEVNUFRZOiBpY29ubyBiZWxsLW9mZiArICJTaW4gYWxlcnRhcyB2aWdlbnRlcyIKLSBFUlJPUjogYWxlcnQgcm9qbyArIGJvdG9uIFJlaW50ZW50YXIKLSBQT1BVTEFURUQ6IHRhYmxhIGNvbiBkYXRvcwoKIyMgRnJhbWVzIEZpZ21hClBhZ2UvQWxlcnRzL0xpc3QgLT4gdmlzdGEgcHJpbmNpcGFsCkRpYWxvZy9BbGVydHMvRGVjaXNpb24gLT4gbW9kYWwgZGVjaXNpb24KUGFnZS9BbGVydHMvRW1wdHkgLT4gZXN0YWRvIHZhY2lvClBhZ2UvQWxlcnRzL0Vycm9yIC0+IGVzdGFkbyBlcnJvcg==", "RGlzZW5hIHVuIHByb3RvdGlwbyBkZSBVSSBlbiBBbmd1bGFyIE1hdGVyaWFsIChEZXNpZ24gU3lzdGVtIE5PRE8gLSBJbnRlcmJhbmspOgoKIyMgQ29udGV4dG8KLSBUaXBvOiBGdW5jaW9uYWxpZGFkIG51ZXZhCi0gVGl0dWxvOiBCbG9xdWVvIHRlbXBvcmFsIGRlIHRhcmpldGEKLSBBY3RvcjogQ2xpZW50ZSBkZXNkZSBhcHAgbW92aWwKLSBPYmpldGl2bzogQmxvcXVlYXIvZGVzYmxvcXVlYXIgdGFyamV0YQoKIyMgQ29tcG9uZW50ZXMgcmVxdWVyaWRvcwotIFRvZ2dsZSBkZSBibG9xdWVvIGNvbiBlc3RhZG8gdmlzdWFsIGNsYXJvCi0gTWF0RGlhbG9nIGRlIGNvbmZpcm1hY2lvbiBjb24gYWR2ZXJ0ZW5jaWEKLSBCYWRnZSBkZSBlc3RhZG86IEFDVElWQSAodmVyZGUpIC8gQkxPUVVFQURBIChyb2pvKQotIE1hdFNuYWNrQmFyIHBhcmEgbm90aWZpY2FjaW9uZXMKCiMjIEVzdGFkb3MKLSBBQ1RJVkE6IHRhcmpldGEgbm9ybWFsLCB0b2dnbGUgT0ZGCi0gQkxPUVVFQURBOiBvdmVybGF5IGdyaXMsIGJhZGdlIHJvam8sIHRvZ2dsZSBPTgotIExPQURJTkc6IHNrZWxldG9uIGR1cmFudGUgbGEgb3BlcmFjaW9uCi0gRVJST1I6IGFsZXJ0IGNvbiBvcGNpb24gZGUgcmVpbnRlbnRhcgoKIyMgRnJhbWVzIEZpZ21hClBhZ2UvQ2FyZEJsb2NrL0FjdGl2ZSAtPiB0YXJqZXRhIGFjdGl2YQpQYWdlL0NhcmRCbG9jay9CbG9ja2VkIC0+IHRhcmpldGEgYmxvcXVlYWRhCkRpYWxvZy9DYXJkQmxvY2svQ29uZmlybSAtPiBjb25maXJtYWNpb24=", "RGlzZW5hIHVuIHByb3RvdGlwbyBkZSBVSSBlbiBBbmd1bGFyIE1hdGVyaWFsIChEZXNpZ24gU3lzdGVtIE5PRE8gLSBJbnRlcmJhbmspOgoKIyMgQ29udGV4dG8KLSBUaXBvOiBGdW5jaW9uYWxpZGFkIG51ZXZhCi0gVGl0dWxvOiBIaXN0b3JpYWwgZGUgbW92aW1pZW50b3MgY29uIGZpbHRyb3MKLSBBY3RvcjogQW5hbGlzdGEgZGUgb3BlcmFjaW9uZXMKLSBPYmpldGl2bzogQ29uc3VsdGFyIHkgZmlsdHJhciBtb3ZpbWllbnRvcwoKIyMgQ29tcG9uZW50ZXMgcmVxdWVyaWRvcwotIE1hdFRhYmxlOiBmZWNoYSwgZGVzY3JpcGNpb24sIG1vbnRvLCBzYWxkbwotIE1hdERhdGVSYW5nZVBpY2tlciBwYXJhIGZpbHRybyBkZSBwZXJpb2RvCi0gTWF0Rm9ybUZpZWxkIHBhcmEgZmlsdHJvIGRlIG1vbnRvCi0gTWF0UGFnaW5hdG9yICgyMCByZWdpc3Ryb3MgcG9yIHBhZ2luYSkKLSBNYXRFeHBhbnNpb25QYW5lbCBwYXJhIGRldGFsbGUKCiMjIEVzdGFkb3MKLSBMT0FESU5HOiBza2VsZXRvbiBkZSB0YWJsYSwgNSBmaWxhcwotIEVNUFRZOiAiU2luIG1vdmltaWVudG9zIGVuIGVsIHBlcmlvZG8iCi0gUE9QVUxBVEVEOiB0YWJsYSBjb24gZGF0b3MgY29tcGxldG9zCgojIyBGcmFtZXMgRmlnbWEKUGFnZS9Nb3ZlbWVudHMvTGlzdCAtPiBsaXN0YWRvIGNvbiBmaWx0cm9zClBhZ2UvTW92ZW1lbnRzL0VtcHR5IC0+IGVzdGFkbyB2YWNpbw=="], "code": {"angular": ["Ly8gR0VORVJBVEVEIEJZIFJFUVVJRU5EIC0gU3BlYzogUkVRLTIwMjQtMDAxCi8vIEZyYW1ld29yazogQW5ndWxhciAxNyArIEFuZ3VsYXIgTWF0ZXJpYWwKLy8gQ29uc3RpdHVjaW9uOiBTcXVhZCBDYW5hbGVzIERpZ2l0YWxlcyB2MS4wCgppbXBvcnQgeyBDb21wb25lbnQsIE9uSW5pdCwgc2lnbmFsIH0gZnJvbSAnQGFuZ3VsYXIvY29yZSc7CmltcG9ydCB7IE1hdERpYWxvZyB9IGZyb20gJ0Bhbmd1bGFyL21hdGVyaWFsL2RpYWxvZyc7CmltcG9ydCB7IEFsZXJ0c0FwaVNlcnZpY2UgfSBmcm9tICcuLi8uLi9zZXJ2aWNlcy9hbGVydHMtYXBpLnNlcnZpY2UnOwppbXBvcnQgeyBBbGVydCwgQWxlcnRhRmlsdHJvcyB9IGZyb20gJy4uLy4uL21vZGVscy9hbGVydC5tb2RlbCc7Cgp0eXBlIFVJU3RhdGUgPSAnbG9hZGluZycgfCAnZW1wdHknIHwgJ2Vycm9yJyB8ICdwb3B1bGF0ZWQnOwoKQENvbXBvbmVudCh7CiAgc2VsZWN0b3I6ICdhcHAtYWxlcnRzLWxpc3QnLAogIHRlbXBsYXRlVXJsOiAnLi9hbGVydHMtbGlzdC5jb21wb25lbnQuaHRtbCcsCn0pCmV4cG9ydCBjbGFzcyBBbGVydHNMaXN0Q29tcG9uZW50IGltcGxlbWVudHMgT25Jbml0IHsKICAvLyBDb25zdGl0dWNpb246IHNpZ25hbHMgcGFyYSBlc3RhZG8gcmVhY3Rpdm8KICB1aVN0YXRlID0gc2lnbmFsPFVJU3RhdGU+KCdsb2FkaW5nJyk7CiAgYWxlcnRzID0gc2lnbmFsPEFsZXJ0W10+KFtdKTsKICBlcnJvck1lc3NhZ2UgPSBzaWduYWw8c3RyaW5nPignJyk7CgogIGRpc3BsYXllZENvbHVtbnMgPSBbCiAgICAndGlwbycsICdjb21lcmNpbycsICdtb250bycsICdmZWNoYScsICdhY2Npb25lcycKICBdOwoKICBjb25zdHJ1Y3RvcigKICAgIHByaXZhdGUgYWxlcnRzQXBpOiBBbGVydHNBcGlTZXJ2aWNlLAogICAgcHJpdmF0ZSBkaWFsb2c6IE1hdERpYWxvZwogICkge30KCiAgbmdPbkluaXQoKTogdm9pZCB7IHRoaXMubG9hZEFsZXJ0cygpOyB9CgogIGxvYWRBbGVydHMoZmlsdHJvcz86IEFsZXJ0YUZpbHRyb3MpOiB2b2lkIHsKICAgIHRoaXMudWlTdGF0ZS5zZXQoJ2xvYWRpbmcnKTsKICAgIHRoaXMuYWxlcnRzQXBpLmdldEFsZXJ0cyhmaWx0cm9zKS5zdWJzY3JpYmUoewogICAgICBuZXh0OiAoZGF0YSkgPT4gewogICAgICAgIC8vIENCMDE6IHZhY2lvIHNpIGFycmF5IHZhY2lvCiAgICAgICAgdGhpcy51aVN0YXRlLnNldCgKICAgICAgICAgIGRhdGEubGVuZ3RoID09PSAwID8gJ2VtcHR5JyA6ICdwb3B1bGF0ZWQnCiAgICAgICAgKTsKICAgICAgICB0aGlzLmFsZXJ0cy5zZXQoZGF0YSk7CiAgICAgIH0sCiAgICAgIGVycm9yOiAoZXJyKSA9PiB7CiAgICAgICAgLy8gUlEtMDAzOiBlc3RhZG8gZXJyb3IKICAgICAgICB0aGlzLnVpU3RhdGUuc2V0KCdlcnJvcicpOwogICAgICAgIHRoaXMuZXJyb3JNZXNzYWdlLnNldCgKICAgICAgICAgIGVyci5tZXNzYWdlID8/ICdFcnJvciBhbCBjYXJnYXIgYWxlcnRhcycKICAgICAgICApOwogICAgICB9CiAgICB9KTsKICB9CgogIG9uUmV0cnkoKTogdm9pZCB7IHRoaXMubG9hZEFsZXJ0cygpOyB9Cn0=", "Ly8gR0VORVJBVEVEIEJZIFJFUVVJRU5EIC0gU3BlYzogUkVRLTIwMjQtMDAyCi8vIEZyYW1ld29yazogQW5ndWxhciAxNyArIEFuZ3VsYXIgTWF0ZXJpYWwKCmltcG9ydCB7IENvbXBvbmVudCwgT25Jbml0LCBzaWduYWwgfSBmcm9tICdAYW5ndWxhci9jb3JlJzsKaW1wb3J0IHsgTWF0RGlhbG9nIH0gZnJvbSAnQGFuZ3VsYXIvbWF0ZXJpYWwvZGlhbG9nJzsKaW1wb3J0IHsgQ2FyZHNBcGlTZXJ2aWNlIH0gZnJvbSAnLi4vLi4vc2VydmljZXMvY2FyZHMtYXBpLnNlcnZpY2UnOwppbXBvcnQgeyBDYXJkIH0gZnJvbSAnLi4vLi4vbW9kZWxzL2NhcmQubW9kZWwnOwoKdHlwZSBDYXJkU3RhdGUgPSAnQUNUSVZBJyB8ICdCTE9RVUVBREEnOwp0eXBlIFVJU3RhdGUgPSAnbG9hZGluZycgfCAnZXJyb3InIHwgJ3JlYWR5JzsKCkBDb21wb25lbnQoewogIHNlbGVjdG9yOiAnYXBwLWNhcmQtYmxvY2snLAogIHRlbXBsYXRlVXJsOiAnLi9jYXJkLWJsb2NrLmNvbXBvbmVudC5odG1sJywKfSkKZXhwb3J0IGNsYXNzIENhcmRCbG9ja0NvbXBvbmVudCBpbXBsZW1lbnRzIE9uSW5pdCB7CiAgdWlTdGF0ZSA9IHNpZ25hbDxVSVN0YXRlPignbG9hZGluZycpOwogIGNhcmQgPSBzaWduYWw8Q2FyZCB8IG51bGw+KG51bGwpOwogIGNhcmRTdGF0ZSA9IHNpZ25hbDxDYXJkU3RhdGU+KCdBQ1RJVkEnKTsKCiAgY29uc3RydWN0b3IoCiAgICBwcml2YXRlIGNhcmRzQXBpOiBDYXJkc0FwaVNlcnZpY2UsCiAgICBwcml2YXRlIGRpYWxvZzogTWF0RGlhbG9nCiAgKSB7fQoKICBuZ09uSW5pdCgpOiB2b2lkIHsgdGhpcy5sb2FkQ2FyZCgpOyB9CgogIGxvYWRDYXJkKCk6IHZvaWQgewogICAgdGhpcy51aVN0YXRlLnNldCgnbG9hZGluZycpOwogICAgdGhpcy5jYXJkc0FwaS5nZXRDYXJkKCkuc3Vic2NyaWJlKHsKICAgICAgbmV4dDogKGRhdGEpID0+IHsKICAgICAgICB0aGlzLmNhcmQuc2V0KGRhdGEpOwogICAgICAgIHRoaXMuY2FyZFN0YXRlLnNldChkYXRhLmVzdGFkbyBhcyBDYXJkU3RhdGUpOwogICAgICAgIHRoaXMudWlTdGF0ZS5zZXQoJ3JlYWR5Jyk7CiAgICAgIH0sCiAgICAgIGVycm9yOiAoKSA9PiB0aGlzLnVpU3RhdGUuc2V0KCdlcnJvcicpCiAgICB9KTsKICB9CgogIG9uVG9nZ2xlQmxvY2soKTogdm9pZCB7CiAgICB0aGlzLmRpYWxvZy5vcGVuKENvbmZpcm1CbG9ja0RpYWxvZ0NvbXBvbmVudCwgewogICAgICBkYXRhOiB7IGlzQmxvY2tlZDogdGhpcy5jYXJkU3RhdGUoKSA9PT0gJ0JMT1FVRUFEQScgfQogICAgfSkuYWZ0ZXJDbG9zZWQoKS5zdWJzY3JpYmUoY29uZmlybWVkID0+IHsKICAgICAgaWYgKGNvbmZpcm1lZCkgdGhpcy5leGVjdXRlQmxvY2tUb2dnbGUoKTsKICAgIH0pOwogIH0KfQ==", "Ly8gR0VORVJBVEVEIEJZIFJFUVVJRU5EIC0gU3BlYzogUkVRLTIwMjQtMDAzCi8vIEZyYW1ld29yazogQW5ndWxhciAxNyArIEFuZ3VsYXIgTWF0ZXJpYWwKCmltcG9ydCB7IENvbXBvbmVudCwgT25Jbml0LCBzaWduYWwgfSBmcm9tICdAYW5ndWxhci9jb3JlJzsKaW1wb3J0IHsgRm9ybUJ1aWxkZXIsIEZvcm1Hcm91cCB9IGZyb20gJ0Bhbmd1bGFyL2Zvcm1zJzsKaW1wb3J0IHsgTW92ZW1lbnRzQXBpU2VydmljZSB9IGZyb20gJy4uLy4uL3NlcnZpY2VzL21vdmVtZW50cy1hcGkuc2VydmljZSc7CmltcG9ydCB7IE1vdmVtZW50IH0gZnJvbSAnLi4vLi4vbW9kZWxzL21vdmVtZW50Lm1vZGVsJzsKCnR5cGUgVUlTdGF0ZSA9ICdsb2FkaW5nJyB8ICdlbXB0eScgfCAnZXJyb3InIHwgJ3BvcHVsYXRlZCc7CgpAQ29tcG9uZW50KHsKICBzZWxlY3RvcjogJ2FwcC1tb3ZlbWVudHMtbGlzdCcsCiAgdGVtcGxhdGVVcmw6ICcuL21vdmVtZW50cy1saXN0LmNvbXBvbmVudC5odG1sJywKfSkKZXhwb3J0IGNsYXNzIE1vdmVtZW50c0xpc3RDb21wb25lbnQgaW1wbGVtZW50cyBPbkluaXQgewogIHVpU3RhdGUgPSBzaWduYWw8VUlTdGF0ZT4oJ2xvYWRpbmcnKTsKICBtb3ZlbWVudHMgPSBzaWduYWw8TW92ZW1lbnRbXT4oW10pOwogIGZpbHRlcnNGb3JtOiBGb3JtR3JvdXA7CgogIGRpc3BsYXllZENvbHVtbnMgPSBbJ2ZlY2hhJywgJ2Rlc2NyaXBjaW9uJywgJ21vbnRvJywgJ3NhbGRvJ107CgogIGNvbnN0cnVjdG9yKAogICAgcHJpdmF0ZSBtb3ZlbWVudHNBcGk6IE1vdmVtZW50c0FwaVNlcnZpY2UsCiAgICBwcml2YXRlIGZiOiBGb3JtQnVpbGRlcgogICkgewogICAgdGhpcy5maWx0ZXJzRm9ybSA9IHRoaXMuZmIuZ3JvdXAoewogICAgICBkYXRlUmFuZ2U6IFtudWxsXSwKICAgICAgbWluQW1vdW50OiBbbnVsbF0KICAgIH0pOwogIH0KCiAgbmdPbkluaXQoKTogdm9pZCB7IHRoaXMubG9hZE1vdmVtZW50cygpOyB9CgogIGxvYWRNb3ZlbWVudHMoKTogdm9pZCB7CiAgICB0aGlzLnVpU3RhdGUuc2V0KCdsb2FkaW5nJyk7CiAgICBjb25zdCBmaWx0cm9zID0gdGhpcy5maWx0ZXJzRm9ybS52YWx1ZTsKICAgIHRoaXMubW92ZW1lbnRzQXBpLmdldE1vdmVtZW50cyhmaWx0cm9zKS5zdWJzY3JpYmUoewogICAgICBuZXh0OiAoZGF0YSkgPT4gewogICAgICAgIHRoaXMudWlTdGF0ZS5zZXQoZGF0YS5sZW5ndGggPT09IDAgPyAnZW1wdHknIDogJ3BvcHVsYXRlZCcpOwogICAgICAgIHRoaXMubW92ZW1lbnRzLnNldChkYXRhKTsKICAgICAgfSwKICAgICAgZXJyb3I6ICgpID0+IHRoaXMudWlTdGF0ZS5zZXQoJ2Vycm9yJykKICAgIH0pOwogIH0KCiAgYXBwbHlGaWx0ZXJzKCk6IHZvaWQgeyB0aGlzLmxvYWRNb3ZlbWVudHMoKTsgfQp9"], "react": ["Ly8gR0VORVJBVEVEIEJZIFJFUVVJRU5EIC0gU3BlYzogUkVRLTIwMjQtMDAxCi8vIEZyYW1ld29yazogUmVhY3QgMTggKyBNVUkgdjUKCmltcG9ydCB7IHVzZVN0YXRlLCB1c2VFZmZlY3QsIHVzZUNhbGxiYWNrIH0gZnJvbSAncmVhY3QnOwppbXBvcnQgQm94IGZyb20gJ0BtdWkvbWF0ZXJpYWwvQm94JzsKaW1wb3J0IFR5cG9ncmFwaHkgZnJvbSAnQG11aS9tYXRlcmlhbC9UeXBvZ3JhcGh5JzsKaW1wb3J0IFNrZWxldG9uIGZyb20gJ0BtdWkvbWF0ZXJpYWwvU2tlbGV0b24nOwppbXBvcnQgQWxlcnQgZnJvbSAnQG11aS9tYXRlcmlhbC9BbGVydCc7CmltcG9ydCBCdXR0b24gZnJvbSAnQG11aS9tYXRlcmlhbC9CdXR0b24nOwppbXBvcnQgeyBnZXRBbGVydHMgfSBmcm9tICcuLi9zZXJ2aWNlcy9hbGVydHMuYXBpJzsKCmZ1bmN0aW9uIHVzZUFsZXJ0YXMoKSB7CiAgY29uc3QgW3N0YXRlLCBzZXRTdGF0ZV0gPSB1c2VTdGF0ZSgnbG9hZGluZycpOwogIGNvbnN0IFthbGVydGFzLCBzZXRBbGVydGFzXSA9IHVzZVN0YXRlKFtdKTsKICBjb25zdCBbZXJyb3IsIHNldEVycm9yXSA9IHVzZVN0YXRlKCcnKTsKCiAgY29uc3QgbG9hZCA9IHVzZUNhbGxiYWNrKGFzeW5jICgpID0+IHsKICAgIHNldFN0YXRlKCdsb2FkaW5nJyk7CiAgICB0cnkgewogICAgICBjb25zdCBkYXRhID0gYXdhaXQgZ2V0QWxlcnRzKCk7CiAgICAgIHNldFN0YXRlKGRhdGEubGVuZ3RoID09PSAwID8gJ2VtcHR5JyA6ICdwb3B1bGF0ZWQnKTsKICAgICAgc2V0QWxlcnRhcyhkYXRhKTsKICAgIH0gY2F0Y2ggKGVycikgewogICAgICBzZXRTdGF0ZSgnZXJyb3InKTsKICAgICAgc2V0RXJyb3IoZXJyLm1lc3NhZ2UgfHwgJ0Vycm9yIGFsIGNhcmdhciBhbGVydGFzJyk7CiAgICB9CiAgfSwgW10pOwoKICB1c2VFZmZlY3QoKCkgPT4geyBsb2FkKCk7IH0sIFtsb2FkXSk7CiAgcmV0dXJuIHsgc3RhdGUsIGFsZXJ0YXMsIGVycm9yLCByZXRyeTogbG9hZCB9Owp9CgpleHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBBbGVydGFzUGFnZSgpIHsKICBjb25zdCB7IHN0YXRlLCBhbGVydGFzLCBlcnJvciwgcmV0cnkgfSA9IHVzZUFsZXJ0YXMoKTsKCiAgcmV0dXJuICgKICAgIDxCb3ggc3g9e3sgcDogMyB9fT4KICAgICAgPFR5cG9ncmFwaHkgdmFyaWFudD0iaDUiIGZvbnRXZWlnaHQ9ezcwMH0gbWI9ezJ9PgogICAgICAgIEFsZXJ0YXMgZGUgY29uc3Vtb3Mgbm8gcmVjb25vY2lkb3MKICAgICAgPC9UeXBvZ3JhcGh5PgogICAgICB7c3RhdGUgPT09ICdsb2FkaW5nJyAmJiAoCiAgICAgICAgPFNrZWxldG9uIHZhcmlhbnQ9InJlY3Rhbmd1bGFyIiBoZWlnaHQ9ezQwMH0gLz4KICAgICAgKX0KICAgICAge3N0YXRlID09PSAnZW1wdHknICYmICgKICAgICAgICA8Qm94IHRleHRBbGlnbj0iY2VudGVyIiBweT17Nn0+CiAgICAgICAgICA8VHlwb2dyYXBoeSBjb2xvcj0idGV4dC5zZWNvbmRhcnkiPgogICAgICAgICAgICBTaW4gYWxlcnRhcyB2aWdlbnRlcwogICAgICAgICAgPC9UeXBvZ3JhcGh5PgogICAgICAgIDwvQm94PgogICAgICApfQogICAgICB7c3RhdGUgPT09ICdlcnJvcicgJiYgKAogICAgICAgIDxBbGVydCBzZXZlcml0eT0iZXJyb3IiPntlcnJvcn08L0FsZXJ0PgogICAgICApfQogICAgICB7c3RhdGUgPT09ICdwb3B1bGF0ZWQnICYmICgKICAgICAgICA8QWxlcnRhc0RhdGFHcmlkIHJvd3M9e2FsZXJ0YXN9IC8+CiAgICAgICl9CiAgICA8L0JveD4KICApOwp9", "Ly8gR0VORVJBVEVEIEJZIFJFUVVJRU5EIC0gU3BlYzogUkVRLTIwMjQtMDAyCi8vIEZyYW1ld29yazogUmVhY3QgMTggKyBNVUkgdjUKCmltcG9ydCB7IHVzZVN0YXRlIH0gZnJvbSAncmVhY3QnOwppbXBvcnQgQm94IGZyb20gJ0BtdWkvbWF0ZXJpYWwvQm94JzsKaW1wb3J0IFN3aXRjaCBmcm9tICdAbXVpL21hdGVyaWFsL1N3aXRjaCc7CmltcG9ydCBDaGlwIGZyb20gJ0BtdWkvbWF0ZXJpYWwvQ2hpcCc7CmltcG9ydCBEaWFsb2cgZnJvbSAnQG11aS9tYXRlcmlhbC9EaWFsb2cnOwppbXBvcnQgQnV0dG9uIGZyb20gJ0BtdWkvbWF0ZXJpYWwvQnV0dG9uJzsKaW1wb3J0IHsgYmxvY2tDYXJkLCB1bmJsb2NrQ2FyZCB9IGZyb20gJy4uL3NlcnZpY2VzL2NhcmRzLmFwaSc7CgpleHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBDYXJkQmxvY2tQYWdlKCkgewogIGNvbnN0IFtjYXJkU3RhdGUsIHNldENhcmRTdGF0ZV0gPSB1c2VTdGF0ZSgnQUNUSVZBJyk7CiAgY29uc3QgW2xvYWRpbmcsIHNldExvYWRpbmddID0gdXNlU3RhdGUoZmFsc2UpOwogIGNvbnN0IFtjb25maXJtT3Blbiwgc2V0Q29uZmlybU9wZW5dID0gdXNlU3RhdGUoZmFsc2UpOwogIGNvbnN0IGlzQmxvY2tlZCA9IGNhcmRTdGF0ZSA9PT0gJ0JMT1FVRUFEQSc7CgogIGNvbnN0IGV4ZWN1dGVUb2dnbGUgPSBhc3luYyAoKSA9PiB7CiAgICBzZXRMb2FkaW5nKHRydWUpOwogICAgc2V0Q29uZmlybU9wZW4oZmFsc2UpOwogICAgdHJ5IHsKICAgICAgaWYgKGlzQmxvY2tlZCkgYXdhaXQgdW5ibG9ja0NhcmQoKTsKICAgICAgZWxzZSBhd2FpdCBibG9ja0NhcmQoKTsKICAgICAgc2V0Q2FyZFN0YXRlKGlzQmxvY2tlZCA/ICdBQ1RJVkEnIDogJ0JMT1FVRUFEQScpOwogICAgfSBmaW5hbGx5IHsKICAgICAgc2V0TG9hZGluZyhmYWxzZSk7CiAgICB9CiAgfTsKCiAgcmV0dXJuICgKICAgIDxCb3ggc3g9e3sgcDogMyB9fT4KICAgICAgPENoaXAgbGFiZWw9e2NhcmRTdGF0ZX0KICAgICAgICBjb2xvcj17aXNCbG9ja2VkID8gJ2Vycm9yJyA6ICdzdWNjZXNzJ30gLz4KICAgICAgPFN3aXRjaCBjaGVja2VkPXtpc0Jsb2NrZWR9CiAgICAgICAgb25DaGFuZ2U9eygpID0+IHNldENvbmZpcm1PcGVuKHRydWUpfQogICAgICAgIGRpc2FibGVkPXtsb2FkaW5nfSAvPgogICAgICA8RGlhbG9nIG9wZW49e2NvbmZpcm1PcGVufT4KICAgICAgICA8QnV0dG9uIG9uQ2xpY2s9e2V4ZWN1dGVUb2dnbGV9IHZhcmlhbnQ9ImNvbnRhaW5lZCI+CiAgICAgICAgICBDb25maXJtYXIKICAgICAgICA8L0J1dHRvbj4KICAgICAgPC9EaWFsb2c+CiAgICA8L0JveD4KICApOwp9", "Ly8gR0VORVJBVEVEIEJZIFJFUVVJRU5EIC0gU3BlYzogUkVRLTIwMjQtMDAzCi8vIEZyYW1ld29yazogUmVhY3QgMTggKyBNVUkgdjUKCmltcG9ydCB7IHVzZVN0YXRlLCB1c2VDYWxsYmFjayB9IGZyb20gJ3JlYWN0JzsKaW1wb3J0IEJveCBmcm9tICdAbXVpL21hdGVyaWFsL0JveCc7CmltcG9ydCBTa2VsZXRvbiBmcm9tICdAbXVpL21hdGVyaWFsL1NrZWxldG9uJzsKaW1wb3J0IEJ1dHRvbiBmcm9tICdAbXVpL21hdGVyaWFsL0J1dHRvbic7CmltcG9ydCBUZXh0RmllbGQgZnJvbSAnQG11aS9tYXRlcmlhbC9UZXh0RmllbGQnOwppbXBvcnQgeyBnZXRNb3ZlbWVudHMgfSBmcm9tICcuLi9zZXJ2aWNlcy9tb3ZlbWVudHMuYXBpJzsKCmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIE1vdmVtZW50c1BhZ2UoKSB7CiAgY29uc3QgW3N0YXRlLCBzZXRTdGF0ZV0gPSB1c2VTdGF0ZSgnbG9hZGluZycpOwogIGNvbnN0IFttb3ZlbWVudHMsIHNldE1vdmVtZW50c10gPSB1c2VTdGF0ZShbXSk7CiAgY29uc3QgW21pbkFtb3VudCwgc2V0TWluQW1vdW50XSA9IHVzZVN0YXRlKCcnKTsKCiAgY29uc3QgbG9hZCA9IHVzZUNhbGxiYWNrKGFzeW5jICgpID0+IHsKICAgIHNldFN0YXRlKCdsb2FkaW5nJyk7CiAgICB0cnkgewogICAgICBjb25zdCBkYXRhID0gYXdhaXQgZ2V0TW92ZW1lbnRzKHsgbWluQW1vdW50IH0pOwogICAgICBzZXRTdGF0ZShkYXRhLmxlbmd0aCA9PT0gMCA/ICdlbXB0eScgOiAncG9wdWxhdGVkJyk7CiAgICAgIHNldE1vdmVtZW50cyhkYXRhKTsKICAgIH0gY2F0Y2ggewogICAgICBzZXRTdGF0ZSgnZXJyb3InKTsKICAgIH0KICB9LCBbbWluQW1vdW50XSk7CgogIHJldHVybiAoCiAgICA8Qm94IHN4PXt7IHA6IDMgfX0+CiAgICAgIDxCb3ggc3g9e3sgZGlzcGxheTogJ2ZsZXgnLCBnYXA6IDIsIG1iOiAzIH19PgogICAgICAgIDxUZXh0RmllbGQgbGFiZWw9Ik1vbnRvIG1pbmltbyIgdHlwZT0ibnVtYmVyIgogICAgICAgICAgdmFsdWU9e21pbkFtb3VudH0KICAgICAgICAgIG9uQ2hhbmdlPXsoZSkgPT4gc2V0TWluQW1vdW50KGUudGFyZ2V0LnZhbHVlKX0gLz4KICAgICAgICA8QnV0dG9uIHZhcmlhbnQ9ImNvbnRhaW5lZCIgb25DbGljaz17bG9hZH0+CiAgICAgICAgICBGaWx0cmFyCiAgICAgICAgPC9CdXR0b24+CiAgICAgIDwvQm94PgogICAgICB7c3RhdGUgPT09ICdsb2FkaW5nJyAmJiA8U2tlbGV0b24gaGVpZ2h0PXs0MDB9IC8+fQogICAgICB7c3RhdGUgPT09ICdwb3B1bGF0ZWQnICYmIDxNb3ZlbWVudHNHcmlkIHJvd3M9e21vdmVtZW50c30gLz59CiAgICA8L0JveD4KICApOwp9"], "vue": ["PCEtLSBHRU5FUkFURUQgQlkgUkVRVUlFTkQgLSBTcGVjOiBSRVEtMjAyNC0wMDEgLS0+CjwhLS0gRnJhbWV3b3JrOiBWdWUgMyArIFZ1ZXRpZnkgLS0+Cgo8c2NyaXB0IHNldHVwPgppbXBvcnQgeyBvbk1vdW50ZWQgfSBmcm9tICd2dWUnCmltcG9ydCB7IHVzZUFsZXJ0YXMgfSBmcm9tICcuLi9jb21wb3NhYmxlcy91c2VBbGVydGFzJwoKY29uc3QgeyBzdGF0ZSwgYWxlcnRhcywgZXJyb3IsIGxvYWRBbGVydGFzIH0gPSB1c2VBbGVydGFzKCkKCmNvbnN0IGhlYWRlcnMgPSBbCiAgeyB0aXRsZTogJ1RpcG8nLCBrZXk6ICd0aXBvJyB9LAogIHsgdGl0bGU6ICdDb21lcmNpbycsIGtleTogJ2NvbWVyY2lvJyB9LAogIHsgdGl0bGU6ICdNb250bycsIGtleTogJ21vbnRvJyB9LAogIHsgdGl0bGU6ICdGZWNoYScsIGtleTogJ2ZlY2hhJyB9LApdCgpvbk1vdW50ZWQoKCkgPT4gbG9hZEFsZXJ0YXMoKSkKPC9zY3JpcHQ+Cgo8dGVtcGxhdGU+CiAgPHYtY29udGFpbmVyPgogICAgPGgyIGNsYXNzPSJ0ZXh0LWg1IGZvbnQtd2VpZ2h0LWJvbGQgbWItNCI+CiAgICAgIEFsZXJ0YXMgZGUgY29uc3Vtb3Mgbm8gcmVjb25vY2lkb3MKICAgIDwvaDI+CiAgICA8di1za2VsZXRvbi1sb2FkZXIKICAgICAgdi1pZj0ic3RhdGUgPT09ICdsb2FkaW5nJyIgdHlwZT0idGFibGUtcm93QDUiIC8+CiAgICA8di1lbXB0eS1zdGF0ZQogICAgICB2LWVsc2UtaWY9InN0YXRlID09PSAnZW1wdHknIgogICAgICBpY29uPSJtZGktYmVsbC1vZmYiCiAgICAgIHRpdGxlPSJTaW4gYWxlcnRhcyB2aWdlbnRlcyIgLz4KICAgIDx2LWFsZXJ0CiAgICAgIHYtZWxzZS1pZj0ic3RhdGUgPT09ICdlcnJvciciCiAgICAgIHR5cGU9ImVycm9yIiA6dGV4dD0iZXJyb3IiIC8+CiAgICA8di1kYXRhLXRhYmxlCiAgICAgIHYtZWxzZQogICAgICA6aGVhZGVycz0iaGVhZGVycyIKICAgICAgOml0ZW1zPSJhbGVydGFzIgogICAgICA6aXRlbXMtcGVyLXBhZ2U9IjIwIiAvPgogIDwvdi1jb250YWluZXI+CjwvdGVtcGxhdGU+", "PCEtLSBHRU5FUkFURUQgQlkgUkVRVUlFTkQgLSBTcGVjOiBSRVEtMjAyNC0wMDIgLS0+CjwhLS0gRnJhbWV3b3JrOiBWdWUgMyArIFZ1ZXRpZnkgLS0+Cgo8c2NyaXB0IHNldHVwPgppbXBvcnQgeyByZWYsIG9uTW91bnRlZCB9IGZyb20gJ3Z1ZScKaW1wb3J0IHsgdXNlQ2FyZHMgfSBmcm9tICcuLi9jb21wb3NhYmxlcy91c2VDYXJkcycKCmNvbnN0IHsgc3RhdGUsIGNhcmQsIGJsb2NrQ2FyZCwgdW5ibG9ja0NhcmQgfSA9IHVzZUNhcmRzKCkKY29uc3QgY29uZmlybURpYWxvZyA9IHJlZihmYWxzZSkKCmFzeW5jIGZ1bmN0aW9uIGV4ZWN1dGVUb2dnbGUoKSB7CiAgY29uZmlybURpYWxvZy52YWx1ZSA9IGZhbHNlCiAgaWYgKGNhcmQudmFsdWU/LmVzdGFkbyA9PT0gJ0JMT1FVRUFEQScpIHsKICAgIGF3YWl0IHVuYmxvY2tDYXJkKCkKICB9IGVsc2UgewogICAgYXdhaXQgYmxvY2tDYXJkKCkKICB9Cn0Kb25Nb3VudGVkKCgpID0+IHVzZUNhcmRzKCkubG9hZENhcmQoKSkKPC9zY3JpcHQ+Cgo8dGVtcGxhdGU+CiAgPHYtY29udGFpbmVyPgogICAgPHYtY2FyZCBjbGFzcz0icGEtNCI+CiAgICAgIDx2LWNoaXAKICAgICAgICA6Y29sb3I9ImNhcmQuZXN0YWRvID09PSAnQkxPUVVFQURBJyA/ICdlcnJvcicgOiAnc3VjY2VzcyciPgogICAgICAgIHt7IGNhcmQuZXN0YWRvIH19CiAgICAgIDwvdi1jaGlwPgogICAgICA8di1zd2l0Y2gKICAgICAgICA6bW9kZWwtdmFsdWU9ImNhcmQuZXN0YWRvID09PSAnQkxPUVVFQURBJyIKICAgICAgICBAdXBkYXRlOm1vZGVsLXZhbHVlPSJjb25maXJtRGlhbG9nID0gdHJ1ZSIgLz4KICAgIDwvdi1jYXJkPgogICAgPHYtZGlhbG9nIHYtbW9kZWw9ImNvbmZpcm1EaWFsb2ciIG1heC13aWR0aD0iNDAwIj4KICAgICAgPHYtYnRuIGNvbG9yPSJwcmltYXJ5IiBAY2xpY2s9ImV4ZWN1dGVUb2dnbGUiPgogICAgICAgIENvbmZpcm1hcgogICAgICA8L3YtYnRuPgogICAgPC92LWRpYWxvZz4KICA8L3YtY29udGFpbmVyPgo8L3RlbXBsYXRlPg==", "PCEtLSBHRU5FUkFURUQgQlkgUkVRVUlFTkQgLSBTcGVjOiBSRVEtMjAyNC0wMDMgLS0+CjwhLS0gRnJhbWV3b3JrOiBWdWUgMyArIFZ1ZXRpZnkgLS0+Cgo8c2NyaXB0IHNldHVwPgppbXBvcnQgeyByZWYsIG9uTW91bnRlZCB9IGZyb20gJ3Z1ZScKaW1wb3J0IHsgdXNlTW92ZW1lbnRzIH0gZnJvbSAnLi4vY29tcG9zYWJsZXMvdXNlTW92ZW1lbnRzJwoKY29uc3QgeyBzdGF0ZSwgbW92ZW1lbnRzLCBsb2FkTW92ZW1lbnRzIH0gPSB1c2VNb3ZlbWVudHMoKQpjb25zdCBtaW5BbW91bnQgPSByZWYoJycpCgpjb25zdCBoZWFkZXJzID0gWwogIHsgdGl0bGU6ICdGZWNoYScsIGtleTogJ2ZlY2hhJyB9LAogIHsgdGl0bGU6ICdEZXNjcmlwY2lvbicsIGtleTogJ2Rlc2NyaXBjaW9uJyB9LAogIHsgdGl0bGU6ICdNb250bycsIGtleTogJ21vbnRvJyB9LAogIHsgdGl0bGU6ICdTYWxkbycsIGtleTogJ3NhbGRvJyB9LApdCgpmdW5jdGlvbiBhcHBseUZpbHRlcnMoKSB7CiAgbG9hZE1vdmVtZW50cyh7IG1pbkFtb3VudDogbWluQW1vdW50LnZhbHVlIH0pCn0Kb25Nb3VudGVkKCgpID0+IGxvYWRNb3ZlbWVudHMoKSkKPC9zY3JpcHQ+Cgo8dGVtcGxhdGU+CiAgPHYtY29udGFpbmVyPgogICAgPHYtcm93IGNsYXNzPSJtYi00Ij4KICAgICAgPHYtY29sIGNvbHM9IjEyIiBtZD0iNSI+CiAgICAgICAgPHYtdGV4dC1maWVsZCBsYWJlbD0iTW9udG8gbWluaW1vIiB2LW1vZGVsPSJtaW5BbW91bnQiCiAgICAgICAgICB0eXBlPSJudW1iZXIiIHByZWZpeD0iUy8uIiAvPgogICAgICA8L3YtY29sPgogICAgICA8di1jb2wgY29scz0iMTIiIG1kPSIzIj4KICAgICAgICA8di1idG4gY29sb3I9InByaW1hcnkiIGJsb2NrIEBjbGljaz0iYXBwbHlGaWx0ZXJzIj4KICAgICAgICAgIEZpbHRyYXIKICAgICAgICA8L3YtYnRuPgogICAgICA8L3YtY29sPgogICAgPC92LXJvdz4KICAgIDx2LXNrZWxldG9uLWxvYWRlciB2LWlmPSJzdGF0ZSA9PT0gJ2xvYWRpbmcnIiB0eXBlPSJ0YWJsZS1yb3dANSIgLz4KICAgIDx2LWRhdGEtdGFibGUgdi1lbHNlIDpoZWFkZXJzPSJoZWFkZXJzIiA6aXRlbXM9Im1vdmVtZW50cyIgLz4KICA8L3YtY29udGFpbmVyPgo8L3RlbXBsYXRlPg=="], "nextjs": ["Ly8gR0VORVJBVEVEIEJZIFJFUVVJRU5EIC0gU3BlYzogUkVRLTIwMjQtMDAxCi8vIEZyYW1ld29yazogTmV4dC5qcyAxNCArIHNoYWRjbi91aSArIFRhblN0YWNrIFRhYmxlCid1c2UgY2xpZW50JwoKaW1wb3J0IHsgdXNlUXVlcnkgfSBmcm9tICdAdGFuc3RhY2svcmVhY3QtcXVlcnknCmltcG9ydCB7IGdldEFsZXJ0cyB9IGZyb20gJ0AvbGliL2FwaS9hbGVydHMnCmltcG9ydCB7IERhdGFUYWJsZSB9IGZyb20gJ0AvY29tcG9uZW50cy91aS9kYXRhLXRhYmxlJwppbXBvcnQgeyBTa2VsZXRvbiB9IGZyb20gJ0AvY29tcG9uZW50cy91aS9za2VsZXRvbicKaW1wb3J0IHsgQWxlcnQsIEFsZXJ0RGVzY3JpcHRpb24gfSBmcm9tICdAL2NvbXBvbmVudHMvdWkvYWxlcnQnCmltcG9ydCB7IEJ1dHRvbiB9IGZyb20gJ0AvY29tcG9uZW50cy91aS9idXR0b24nCgpjb25zdCBjb2x1bW5zID0gWwogIHsgYWNjZXNzb3JLZXk6ICd0aXBvJywgaGVhZGVyOiAnVGlwbycgfSwKICB7IGFjY2Vzc29yS2V5OiAnY29tZXJjaW8nLCBoZWFkZXI6ICdDb21lcmNpbycgfSwKICB7IGFjY2Vzc29yS2V5OiAnbW9udG8nLCBoZWFkZXI6ICdNb250bycgfSwKICB7IGFjY2Vzc29yS2V5OiAnZmVjaGEnLCBoZWFkZXI6ICdGZWNoYScgfSwKXQoKZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gQWxlcnRhc1BhZ2UoKSB7CiAgY29uc3QgeyBkYXRhLCBpc0xvYWRpbmcsIGlzRXJyb3IsIGVycm9yLCByZWZldGNoIH0gPSB1c2VRdWVyeSh7CiAgICBxdWVyeUtleTogWydhbGVydGFzJ10sCiAgICBxdWVyeUZuOiBnZXRBbGVydHMsCiAgICBzdGFsZVRpbWU6IDMwMDAwLAogIH0pCgogIGlmIChpc0xvYWRpbmcpIHJldHVybiA8U2tlbGV0b24gY2xhc3NOYW1lPSJoLTk2IHctZnVsbCIgLz4KCiAgaWYgKGlzRXJyb3IpIHJldHVybiAoCiAgICA8QWxlcnQgdmFyaWFudD0iZGVzdHJ1Y3RpdmUiPgogICAgICA8QWxlcnREZXNjcmlwdGlvbj4KICAgICAgICB7ZXJyb3I/Lm1lc3NhZ2UgfHwgJ0Vycm9yIGFsIGNhcmdhciBhbGVydGFzJ30KICAgICAgICA8QnV0dG9uIHNpemU9InNtIiBvbkNsaWNrPXsoKSA9PiByZWZldGNoKCl9PgogICAgICAgICAgUmVpbnRlbnRhcgogICAgICAgIDwvQnV0dG9uPgogICAgICA8L0FsZXJ0RGVzY3JpcHRpb24+CiAgICA8L0FsZXJ0PgogICkKCiAgaWYgKCFkYXRhPy5sZW5ndGgpIHJldHVybiAoCiAgICA8cCBjbGFzc05hbWU9InRleHQtY2VudGVyIHB5LTEyIj5TaW4gYWxlcnRhcyB2aWdlbnRlczwvcD4KICApCgogIHJldHVybiAoCiAgICA8ZGl2IGNsYXNzTmFtZT0iY29udGFpbmVyIHB5LTgiPgogICAgICA8aDEgY2xhc3NOYW1lPSJ0ZXh0LTJ4bCBmb250LWJvbGQgbWItNiI+CiAgICAgICAgQWxlcnRhcyBkZSBjb25zdW1vcyBubyByZWNvbm9jaWRvcwogICAgICA8L2gxPgogICAgICA8RGF0YVRhYmxlIGNvbHVtbnM9e2NvbHVtbnN9IGRhdGE9e2RhdGF9IC8+CiAgICA8L2Rpdj4KICApCn0=", "Ly8gR0VORVJBVEVEIEJZIFJFUVVJRU5EIC0gU3BlYzogUkVRLTIwMjQtMDAyCi8vIEZyYW1ld29yazogTmV4dC5qcyAxNCArIHNoYWRjbi91aQondXNlIGNsaWVudCcKCmltcG9ydCB7IHVzZVN0YXRlIH0gZnJvbSAncmVhY3QnCmltcG9ydCB7IHVzZU11dGF0aW9uLCB1c2VRdWVyeSwgdXNlUXVlcnlDbGllbnQgfSBmcm9tICdAdGFuc3RhY2svcmVhY3QtcXVlcnknCmltcG9ydCB7IGdldENhcmQsIGJsb2NrQ2FyZCwgdW5ibG9ja0NhcmQgfSBmcm9tICdAL2xpYi9hcGkvY2FyZHMnCmltcG9ydCB7IFN3aXRjaCB9IGZyb20gJ0AvY29tcG9uZW50cy91aS9zd2l0Y2gnCmltcG9ydCB7IEJhZGdlIH0gZnJvbSAnQC9jb21wb25lbnRzL3VpL2JhZGdlJwppbXBvcnQgeyBCdXR0b24gfSBmcm9tICdAL2NvbXBvbmVudHMvdWkvYnV0dG9uJwoKZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gQ2FyZEJsb2NrUGFnZSgpIHsKICBjb25zdCBbY29uZmlybU9wZW4sIHNldENvbmZpcm1PcGVuXSA9IHVzZVN0YXRlKGZhbHNlKQogIGNvbnN0IHF1ZXJ5Q2xpZW50ID0gdXNlUXVlcnlDbGllbnQoKQogIGNvbnN0IHsgZGF0YTogY2FyZCB9ID0gdXNlUXVlcnkoewogICAgcXVlcnlLZXk6IFsnY2FyZCddLCBxdWVyeUZuOiBnZXRDYXJkCiAgfSkKICBjb25zdCBpc0Jsb2NrZWQgPSBjYXJkPy5lc3RhZG8gPT09ICdCTE9RVUVBREEnCgogIGNvbnN0IG11dGF0aW9uID0gdXNlTXV0YXRpb24oewogICAgbXV0YXRpb25GbjogaXNCbG9ja2VkID8gdW5ibG9ja0NhcmQgOiBibG9ja0NhcmQsCiAgICBvblN1Y2Nlc3M6ICgpID0+IHF1ZXJ5Q2xpZW50LmludmFsaWRhdGVRdWVyaWVzKHsKICAgICAgcXVlcnlLZXk6IFsnY2FyZCddCiAgICB9KQogIH0pCgogIHJldHVybiAoCiAgICA8ZGl2IGNsYXNzTmFtZT0iY29udGFpbmVyIHB5LTgiPgogICAgICA8QmFkZ2UgdmFyaWFudD17aXNCbG9ja2VkID8gJ2Rlc3RydWN0aXZlJyA6ICdkZWZhdWx0J30+CiAgICAgICAge2NhcmQ/LmVzdGFkb30KICAgICAgPC9CYWRnZT4KICAgICAgPFN3aXRjaCBjaGVja2VkPXtpc0Jsb2NrZWR9CiAgICAgICAgb25DaGVja2VkQ2hhbmdlPXsoKSA9PiBzZXRDb25maXJtT3Blbih0cnVlKX0gLz4KICAgICAgPEJ1dHRvbiBvbkNsaWNrPXsoKSA9PiBtdXRhdGlvbi5tdXRhdGUoKX0+CiAgICAgICAgQ29uZmlybWFyCiAgICAgIDwvQnV0dG9uPgogICAgPC9kaXY+CiAgKQp9", "Ly8gR0VORVJBVEVEIEJZIFJFUVVJRU5EIC0gU3BlYzogUkVRLTIwMjQtMDAzCi8vIEZyYW1ld29yazogTmV4dC5qcyAxNCArIHNoYWRjbi91aQondXNlIGNsaWVudCcKCmltcG9ydCB7IHVzZVN0YXRlIH0gZnJvbSAncmVhY3QnCmltcG9ydCB7IHVzZVF1ZXJ5IH0gZnJvbSAnQHRhbnN0YWNrL3JlYWN0LXF1ZXJ5JwppbXBvcnQgeyBnZXRNb3ZlbWVudHMgfSBmcm9tICdAL2xpYi9hcGkvbW92ZW1lbnRzJwppbXBvcnQgeyBJbnB1dCB9IGZyb20gJ0AvY29tcG9uZW50cy91aS9pbnB1dCcKaW1wb3J0IHsgQnV0dG9uIH0gZnJvbSAnQC9jb21wb25lbnRzL3VpL2J1dHRvbicKaW1wb3J0IHsgRGF0YVRhYmxlIH0gZnJvbSAnQC9jb21wb25lbnRzL3VpL2RhdGEtdGFibGUnCgpjb25zdCBjb2x1bW5zID0gWwogIHsgYWNjZXNzb3JLZXk6ICdmZWNoYScsIGhlYWRlcjogJ0ZlY2hhJyB9LAogIHsgYWNjZXNzb3JLZXk6ICdkZXNjcmlwY2lvbicsIGhlYWRlcjogJ0Rlc2NyaXBjaW9uJyB9LAogIHsgYWNjZXNzb3JLZXk6ICdtb250bycsIGhlYWRlcjogJ01vbnRvJyB9LAogIHsgYWNjZXNzb3JLZXk6ICdzYWxkbycsIGhlYWRlcjogJ1NhbGRvJyB9LApdCgpleHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBNb3ZlbWVudHNQYWdlKCkgewogIGNvbnN0IFttaW5BbW91bnQsIHNldE1pbkFtb3VudF0gPSB1c2VTdGF0ZSgnJykKCiAgY29uc3QgeyBkYXRhLCBpc0xvYWRpbmcsIHJlZmV0Y2ggfSA9IHVzZVF1ZXJ5KHsKICAgIHF1ZXJ5S2V5OiBbJ21vdmVtZW50cycsIG1pbkFtb3VudF0sCiAgICBxdWVyeUZuOiAoKSA9PiBnZXRNb3ZlbWVudHMoeyBtaW5BbW91bnQgfSksCiAgfSkKCiAgcmV0dXJuICgKICAgIDxkaXYgY2xhc3NOYW1lPSJjb250YWluZXIgcHktOCI+CiAgICAgIDxkaXYgY2xhc3NOYW1lPSJmbGV4IGdhcC0zIG1iLTYiPgogICAgICAgIDxJbnB1dCBwbGFjZWhvbGRlcj0iTW9udG8gbWluaW1vIiB0eXBlPSJudW1iZXIiCiAgICAgICAgICB2YWx1ZT17bWluQW1vdW50fQogICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiBzZXRNaW5BbW91bnQoZS50YXJnZXQudmFsdWUpfSAvPgogICAgICAgIDxCdXR0b24gb25DbGljaz17KCkgPT4gcmVmZXRjaCgpfT5GaWx0cmFyPC9CdXR0b24+CiAgICAgIDwvZGl2PgogICAgICB7aXNMb2FkaW5nICYmIDxwPkNhcmdhbmRvLi4uPC9wPn0KICAgICAge2RhdGE/Lmxlbmd0aCA+IDAgJiYgKAogICAgICAgIDxEYXRhVGFibGUgY29sdW1ucz17Y29sdW1uc30gZGF0YT17ZGF0YX0gLz4KICAgICAgKX0KICAgIDwvZGl2PgogICkKfQ=="]}}</script>
+<script>
+
+(function(){
+"use strict";
+
+var RAW = JSON.parse(document.getElementById('requiend-data').textContent);
+function dec(b64){ return decodeURIComponent(escape(atob(b64))); }
+
+var DATA = {
+  examples: RAW.examples,
+  spec: RAW.spec.map(dec),
+  gherkin: RAW.gherkin.map(dec),
+  figma: RAW.figma.map(dec),
+  code: {
+    angular: RAW.code.angular.map(dec),
+    react: RAW.code.react.map(dec),
+    vue: RAW.code.vue.map(dec),
+    nextjs: RAW.code.nextjs.map(dec)
+  }
+};
+
+var currentEx = 0, currentFw = 'angular', currentFwPreview = 'angular', isRunning = false;
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function colorSpec(txt){
+  return txt.split('\n').map(function(line){
+    var c='c4';
+    if(line.indexOf('//')===0||line.indexOf('#')===0)c='c0';
+    else if(line.indexOf('RQ-')===0)c='c7';
+    else if(line.indexOf('[')!==-1&&(line.indexOf('STATE-DRIVEN')!==-1||line.indexOf('EVENT-DRIVEN')!==-1||line.indexOf('UNWANTED')!==-1||line.indexOf('UBIQUITOUS')!==-1))c='c6';
+    else if(line.indexOf('Como')===0||line.indexOf('Quiero')===0||line.indexOf('Para')===0)c='c2';
+    else if(line.indexOf('INCLUYE')===0||line.indexOf('EXCLUYE')===0||line.indexOf('LOADING')===0||line.indexOf('EMPTY')===0||line.indexOf('ERROR')===0||line.indexOf('POPULATED')===0||line.indexOf('SUCCESS')===0)c='c3';
+    else if(line.indexOf('While')===0||line.indexOf('When')===0||line.indexOf('If')===0)c='c8';
+    else if(line.indexOf('the system')===0)c='c2';
+    return '<span class="ol '+c+'">'+esc(line)+'</span>';
+  }).join('\n');
+}
+
+function colorGherkin(txt){
+  return txt.split('\n').map(function(line){
+    var c='c4', t=line.trim();
+    if(line.indexOf('#')===0)c='c0';
+    else if(t.indexOf('Feature:')===0)c='c5';
+    else if(t.indexOf('Scenario:')===0||t.indexOf('Background:')===0)c='c6';
+    else if(t.indexOf('Given')===0||t.indexOf('And')===0)c='c2';
+    else if(t.indexOf('When')===0)c='c7';
+    else if(t.indexOf('Then')===0)c='c3';
+    return '<span class="ol '+c+'">'+esc(line)+'</span>';
+  }).join('\n');
+}
+
+function colorCode(txt){
+  return txt.split('\n').map(function(line,n){
+    var c='c4', t=line.trim();
+    if(t.indexOf('//')===0||t.indexOf('<!--')===0)c='c0';
+    else if(t.indexOf('import')===0||t.indexOf("'use client'")===0||t.indexOf('export default')===0)c='c1';
+    else if(t.indexOf('@Component')===0)c='c6';
+    else if(t.indexOf('const')===0&&(line.indexOf('signal')!==-1||line.indexOf('useState')!==-1||line.indexOf('ref(')!==-1||line.indexOf('useQuery')!==-1))c='c2';
+    else if(line.indexOf("'loading'")!==-1||line.indexOf("'empty'")!==-1||line.indexOf("'error'")!==-1||line.indexOf("'populated'")!==-1||line.indexOf("'BLOQUEADA'")!==-1||line.indexOf("'ACTIVA'")!==-1)c='c3';
+    var ln=String(n+1); while(ln.length<3)ln=' '+ln;
+    return '<span class="ol"><span style="color:#2D3748;margin-right:12px;user-select:none;font-size:10px">'+ln+'</span><span class="'+c+'">'+esc(line)+'</span></span>';
+  }).join('\n');
+}
+
+function delay(ms){ return new Promise(function(r){setTimeout(r,ms);}); }
+
+window.setExample = function(i){
+  currentEx=i;
+  var btns=document.querySelectorAll('.example-btn');
+  for(var j=0;j<btns.length;j++) btns[j].classList.toggle('on', j===i);
+  var ta=document.getElementById('story-input');
+  ta.value='';
+  var text=DATA.examples[i], idx=0;
+  var iv=setInterval(function(){
+    ta.value+=text[idx]; idx++;
+    if(idx>=text.length)clearInterval(iv);
+  },14);
+};
+
+function setStep(n,state){
+  var el=document.getElementById('st'+n);
+  if(!el)return;
+  el.className='step '+(state||'');
+  var sn=el.querySelector('.step-num');
+  if(state==='active')sn.innerHTML='<span class="spin"></span>';
+  else if(state==='done')sn.textContent='OK';
+  else sn.textContent=String(n+1);
+}
+
+window.runDemo = async function(){
+  if(isRunning)return;
+  var story=document.getElementById('story-input').value.trim();
+  if(!story){
+    var ta=document.getElementById('story-input');
+    ta.style.borderColor='#FF3366';
+    setTimeout(function(){ta.style.borderColor='';},1200);
+    return;
+  }
+  isRunning=true;
+  var btn=document.getElementById('gen-btn');
+  var icon=document.getElementById('gen-icon');
+  var txt=document.getElementById('gen-text');
+  btn.disabled=true;
+  icon.innerHTML='<span class="spin"></span>';
+  txt.textContent='Procesando';
+  for(var i=0;i<6;i++)setStep(i,'');
+  document.getElementById('out-empty').style.display='flex';
+  document.getElementById('out-content').style.display='none';
+
+  setStep(0,'active'); await delay(650); setStep(0,'done');
+  setStep(1,'active'); await delay(850); setStep(1,'done');
+  setStep(2,'active'); await delay(750); setStep(2,'done');
+  setStep(3,'active'); await delay(650); setStep(3,'done');
+  setStep(4,'active'); await delay(950); setStep(4,'done');
+  setStep(5,'active'); await delay(650); setStep(5,'done');
+
+  document.getElementById('out-empty').style.display='none';
+  document.getElementById('out-content').style.display='flex';
+
+  document.getElementById('tab-spec').innerHTML=colorSpec(DATA.spec[currentEx]);
+  document.getElementById('tab-gherkin').innerHTML=colorGherkin(DATA.gherkin[currentEx]);
+  document.getElementById('figma-text').textContent=DATA.figma[currentEx];
+  renderCode();
+  showTab('spec');
+
+  btn.disabled=false;
+  icon.textContent='>';
+  txt.textContent='Regenerar';
+  isRunning=false;
+};
+
+function renderCode(){
+  var codes=DATA.code[currentFw];
+  var code=codes[currentEx]||codes[0];
+  document.getElementById('code-display').innerHTML=colorCode(code);
+}
+
+window.showTab = function(tab){
+  var names=['spec','gherkin','figma','code','gate'];
+  var tabs=document.querySelectorAll('.otab');
+  for(var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', names[i]===tab);
+  var map={spec:'tab-spec',gherkin:'tab-gherkin',figma:'tab-figma',code:'tab-code',gate:'tab-gate'};
+  for(var key in map){
+    var el=document.getElementById(map[key]);
+    if(!el)continue;
+    var active=(key===tab);
+    el.style.display=active?((key==='figma'||key==='code')?'flex':'block'):'none';
+  }
+};
+
+window.setFw = function(fw){
+  currentFw=fw;
+  var fws=['angular','react','vue','nextjs'];
+  var tabs=document.querySelectorAll('.fwtab');
+  for(var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', fws[i]===fw);
+  renderCode();
+};
+
+window.copyFigma = function(){
+  var text=document.getElementById('figma-text').textContent;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(function(){
+      var b=document.querySelector('.copy-btn');
+      var orig=b.textContent;
+      b.textContent='OK COPIADO';
+      setTimeout(function(){b.textContent=orig;},1600);
+    });
+  }
+};
+
+window.togglePhase = function(id){
+  var el=document.getElementById(id);
+  var isOpen=el.classList.contains('open');
+  var open=document.querySelectorAll('.phase-bar.open');
+  for(var i=0;i<open.length;i++)open[i].classList.remove('open');
+  if(!isOpen) el.classList.add('open');
+};
+
+window.previewFw = function(fw){
+  currentFwPreview = fw;
+  var fws=['angular','react','vue','nextjs','other'];
+  var cards=document.querySelectorAll('.fw-tile');
+  for(var i=0;i<cards.length;i++) cards[i].classList.toggle('sel', fws[i]===fw);
+  if(fw==='other')return;
+  var code = DATA.code[fw][0];
+  document.getElementById('fw-preview-body').innerHTML = colorCode(code);
+  var names={angular:'angular_17_material.component.ts',react:'react_18_mui.tsx',vue:'vue_3_vuetify.vue',nextjs:'nextjs_14_shadcn.tsx'};
+  document.getElementById('fw-preview-name').textContent = names[fw];
+};
+
+window.scrollTo_ = function(id){ document.getElementById(id).scrollIntoView({behavior:'smooth'}); };
+
+document.addEventListener('DOMContentLoaded',function(){
+  setExample(0);
+  previewFw('angular');
+});
+
+
+// ─── EPICS / NEW STORY ON EXISTING EPIC ─────────────
+var EPICS_DATA = {
+  active: [
+    {
+      id: 'EP-001',
+      title: 'Banca Telefónica · Gestión de tarjetas',
+      meta: 'CONTACT CENTER · 3 SQUADS',
+      pct: 62,
+      status: 'in-progress',
+      desc: 'Capacidades de gestión de tarjetas en el canal de banca telefónica para asesores del contact center.',
+      tags: ['BANCA TEL', 'TARJETAS', 'TDA'],
+      stories: [
+        { id: 'HU-001', title: 'Alertas de consumos no reconocidos', status: 'done', d: 'Visualizar y gestionar alertas con registro de decisión' },
+        { id: 'HU-002', title: 'Bloqueo temporal de tarjeta', status: 'done', d: 'Bloquear/desbloquear desde la app del cliente' },
+        { id: 'HU-003', title: 'Coordinar envío de tarjeta al cliente', status: 'next', d: 'Próxima historia sugerida basada en el contexto de la épica' },
+        { id: 'HU-004', title: 'Activación de tarjeta nueva', status: 'queued', d: 'Flujo de primera activación post-entrega' },
+        { id: 'HU-005', title: 'Cambio de PIN de tarjeta', status: 'queued', d: 'Proceso de reset de PIN vía contact center' }
+      ]
+    },
+    {
+      id: 'EP-002',
+      title: 'Onboarding Digital de Clientes',
+      meta: 'CANALES DIGITALES · 2 SQUADS',
+      pct: 35,
+      status: 'in-progress',
+      desc: 'Flujo end-to-end de alta de clientes 100% digital, con validación biométrica y firma electrónica.',
+      tags: ['DIGITAL', 'KYC', 'BIOMETRÍA'],
+      stories: [
+        { id: 'HU-010', title: 'Captura de datos personales', status: 'done', d: 'Formulario inicial con validación SBS' },
+        { id: 'HU-011', title: 'Validación biométrica facial', status: 'in-progress', d: 'Match contra RENIEC en tiempo real' },
+        { id: 'HU-012', title: 'Firma electrónica de contratos', status: 'next', d: 'Próxima historia sugerida' },
+        { id: 'HU-013', title: 'Activación de cuenta y producto inicial', status: 'queued', d: 'Provisioning post-onboarding' }
+      ]
+    },
+    {
+      id: 'EP-003',
+      title: 'Plataforma de Alertas Antifraude',
+      meta: 'OPS & SEGURIDAD · 1 SQUAD',
+      pct: 88,
+      status: 'in-progress',
+      desc: 'Sistema unificado de detección y gestión de alertas de fraude con scoring de riesgo en tiempo real.',
+      tags: ['FRAUDE', 'ML', 'TIEMPO REAL'],
+      stories: [
+        { id: 'HU-020', title: 'Motor de reglas de detección', status: 'done', d: 'Configuración de reglas dinámicas' },
+        { id: 'HU-021', title: 'Scoring de riesgo por transacción', status: 'done', d: 'Modelo ML inference en tiempo real' },
+        { id: 'HU-022', title: 'Dashboard de monitoreo en vivo', status: 'done', d: 'Panel operativo con kpi rules' },
+        { id: 'HU-023', title: 'Notificación push al cliente sospechoso', status: 'next', d: 'Push + SMS bidireccional' }
+      ]
+    }
+  ],
+  completed: [
+    {
+      id: 'EP-099',
+      title: 'Migración Core Bancario',
+      meta: 'INFRA · 4 SQUADS',
+      pct: 100,
+      status: 'done',
+      desc: 'Migración del core legacy a la nueva plataforma cloud-native.',
+      tags: ['INFRA', 'MIGRACIÓN'],
+      stories: [
+        { id: 'HU-300', title: 'Wrapper IFX para servicios CORE', status: 'done', d: 'Capa de abstracción sobre mainframe' },
+        { id: 'HU-301', title: 'Migración de cuentas activas', status: 'done', d: 'ETL en lotes con validación' },
+        { id: 'HU-302', title: 'Cutover y rollback plan', status: 'done', d: 'Procedimiento ejecutado exitosamente' }
+      ]
+    }
+  ]
+};
+
+var currentEpicTab = 'active';
+var selectedEpicId = 'EP-001';
+
+window.switchEpicTab = function(tab) {
+  currentEpicTab = tab;
+  var tabs = document.querySelectorAll('.epics-tab');
+  var names = ['active', 'completed'];
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', names[i] === tab);
+  renderEpicsList();
+  // Auto-select first
+  var list = EPICS_DATA[tab];
+  if (list.length > 0) selectEpic(list[0].id);
+};
+
+function renderEpicsList() {
+  var container = document.getElementById('epics-list');
+  if (!container) return;
+  var list = EPICS_DATA[currentEpicTab];
+  var html = '';
+  for (var i = 0; i < list.length; i++) {
+    var e = list[i];
+    var sel = e.id === selectedEpicId ? ' sel' : '';
+    var tags = '';
+    for (var j = 0; j < e.tags.length; j++) tags += '<span class="epic-tag-mini">' + e.tags[j] + '</span>';
+    html += '<div class="epic-card' + sel + '" onclick="selectEpic(\'' + e.id + '\')">' +
+      '<div class="epic-card-meta">' +
+      '<span class="status-dot ' + e.status + '"></span>' +
+      '<span>' + e.id + '</span>' +
+      '<span>·</span>' +
+      '<span>' + e.meta + '</span>' +
+      '<span class="pct">' + e.pct + '%</span>' +
+      '</div>' +
+      '<div class="epic-card-title">' + e.title + '</div>' +
+      '<div class="epic-card-desc">' + e.desc + '</div>' +
+      '<div class="epic-card-tags">' + tags + '</div>' +
+      '</div>';
+  }
+  container.innerHTML = html;
+}
+
+window.selectEpic = function(id) {
+  selectedEpicId = id;
+  renderEpicsList();
+  // Find epic
+  var epic = null;
+  var list = EPICS_DATA[currentEpicTab];
+  for (var i = 0; i < list.length; i++) if (list[i].id === id) { epic = list[i]; break; }
+  if (!epic) return;
+  renderEpicDetail(epic);
+};
+
+function renderEpicDetail(epic) {
+  var c = document.getElementById('epic-detail');
+  if (!c) return;
+  var storiesHtml = '';
+  var doneCount = 0;
+  var nextStory = null;
+  for (var i = 0; i < epic.stories.length; i++) {
+    var s = epic.stories[i];
+    if (s.status === 'done') doneCount++;
+    if (s.status === 'next' && !nextStory) nextStory = s;
+    var iconChar = s.status === 'done' ? 'OK' : (s.status === 'in-progress' ? '··' : (s.status === 'next' ? '!' : '·'));
+    var statusLabel = s.status === 'done' ? 'COMPLETADA' : (s.status === 'in-progress' ? 'EN PROGRESO' : (s.status === 'next' ? 'SIGUIENTE' : 'EN COLA'));
+    storiesHtml += '<div class="epic-story ' + (s.status === 'done' ? 'done' : '') + '">' +
+      '<div class="story-icon ' + s.status + '">' + iconChar + '</div>' +
+      '<div class="story-body">' +
+      '<div class="story-id">' + s.id + '</div>' +
+      '<div class="story-title">' + s.title + '</div>' +
+      '<div class="story-d">' + s.d + '</div>' +
+      '</div>' +
+      '<span class="story-status ' + s.status + '">' + statusLabel + '</span>' +
+      '</div>';
+  }
+
+  // Suggestions (next stories that REQUIEND would suggest)
+  var suggestions = getSuggestions(epic);
+  var sugHtml = '';
+  for (var k = 0; k < suggestions.length; k++) {
+    var sug = suggestions[k];
+    sugHtml += '<button class="suggestion-btn" onclick="useSuggestion(\'' + sug.title.replace(/'/g, "\\'") + '\')">' +
+      '<div class="suggestion-btn-h">' + sug.title + '</div>' +
+      '<div class="suggestion-btn-d">' + sug.reason + '</div>' +
+      '</button>';
+  }
+
+  var html = '<div class="epic-detail-h">' +
+    '<div class="epic-detail-meta">' +
+    '<span class="status-dot ' + epic.status + '"></span>' +
+    '<span>' + epic.id + '</span>' +
+    '<span>·</span>' +
+    '<span>' + epic.meta + '</span>' +
+    '<span style="margin-left:auto;color:var(--acid);font-weight:700">' + epic.pct + '% COMPLETO</span>' +
+    '</div>' +
+    '<h3 class="epic-detail-title">' + epic.title + '</h3>' +
+    '<p class="epic-detail-desc">' + epic.desc + '</p>' +
+    '<div class="epic-progress-bar"><div class="epic-progress-fill" style="width:' + epic.pct + '%"></div></div>' +
+    '</div>';
+
+  html += '<div>' +
+    '<div class="epic-stories-h">' +
+    '<div class="field-label">[ HISTORIAS DE LA ÉPICA · ' + epic.stories.length + ' ]</div>' +
+    '<div class="field-label" style="color:var(--acid)">' + doneCount + ' / ' + epic.stories.length + ' COMPLETADAS</div>' +
+    '</div>' +
+    storiesHtml +
+    '</div>';
+
+  // Add new story block (only for active epics)
+  if (currentEpicTab === 'active') {
+    html += '<div class="add-story-block">' +
+      '<div class="add-story-h">' +
+      '<div class="pulse-dot"></div>' +
+      '<h4>+ AGREGAR NUEVA HISTORIA A ESTA ÉPICA</h4>' +
+      '</div>' +
+      '<div class="context-banner" style="margin-bottom:14px">' +
+      '<div class="context-banner-icon">[i]</div>' +
+      '<div class="context-banner-body">' +
+      '<div class="context-banner-h">CONTEXTO HEREDADO DE LA ÉPICA</div>' +
+      '<div class="context-banner-d">REQUIEND ya conoce: <code>constitution.md</code> del squad, <code>' + epic.id + '/design.md</code>, los Service Contracts de las historias previas (<code>' + epic.stories[0].id + '</code>, etc.) y el UI Blueprint del feature padre. La nueva historia heredará estos contextos automáticamente.</div>' +
+      '</div>' +
+      '</div>' +
+      '<div class="field-label" style="margin-bottom:10px">[ SUGERENCIAS BASADAS EN LA ÉPICA ]</div>' +
+      '<div class="add-story-suggestions">' + sugHtml + '</div>' +
+      '<div class="field-label" style="margin-bottom:8px">[ O ESCRIBE TU PROPIA HISTORIA ]</div>' +
+      '<textarea class="add-story-input" id="new-story-input-' + epic.id + '" placeholder="Como [rol] quiero [acción] para [beneficio]... (heredará todo el contexto de la épica)"></textarea>' +
+      '<div class="add-story-actions">' +
+      '<button class="add-story-btn" onclick="addNewStory(\'' + epic.id + '\')">> EJECUTAR PIPELINE</button>' +
+      '<button class="add-story-btn ghost" onclick="scrollTo_(\'demo\')">VER PIPELINE COMPLETO</button>' +
+      '</div>' +
+      '</div>';
+  }
+
+  c.innerHTML = html;
+}
+
+function getSuggestions(epic) {
+  // Map of epic id to suggested next stories
+  var m = {
+    'EP-001': [
+      { title: 'Coordinar envío de tarjeta al cliente', reason: 'Continuación natural: bloqueo → reposición → envío' },
+      { title: 'Activación de tarjeta nueva al recibirla', reason: 'Cierra el ciclo de entrega' },
+      { title: 'Reporte de operaciones del asesor', reason: 'Visibilidad para el supervisor del contact center' },
+      { title: 'Historial unificado de gestión por cliente', reason: 'Vista 360 del cliente con todas las acciones' }
+    ],
+    'EP-002': [
+      { title: 'Firma electrónica de contratos', reason: 'Próximo paso post-validación biométrica' },
+      { title: 'Notificación de bienvenida multicanal', reason: 'Comunicación post-activación' },
+      { title: 'Asignación automática de gestor', reason: 'Onboarding asistido para clientes premium' },
+      { title: 'Resumen de productos contratados', reason: 'Vista final del onboarding' }
+    ],
+    'EP-003': [
+      { title: 'Notificación push al cliente sospechoso', reason: 'Cierra el loop de detección → comunicación' },
+      { title: 'Workflow de aprobación de transacciones de alto riesgo', reason: 'Escalamiento al equipo de fraude' },
+      { title: 'Reporte regulatorio SBS de eventos', reason: 'Cumplimiento normativo' },
+      { title: 'API de consulta de score para terceros', reason: 'Habilitar otros sistemas internos' }
+    ]
+  };
+  return m[epic.id] || [];
+}
+
+window.useSuggestion = function(title) {
+  // Find which epic is selected
+  var input = document.getElementById('new-story-input-' + selectedEpicId);
+  if (input) {
+    // Build a proper user story from the title
+    input.value = 'Como asesor / cliente, quiero ' + title.toLowerCase() + ', para mejorar la experiencia y completar el flujo de la épica actual.';
+    input.focus();
+    input.style.borderColor = 'var(--acid)';
+    setTimeout(function(){ input.style.borderColor = ''; }, 1200);
+  }
+};
+
+window.addNewStory = function(epicId) {
+  var input = document.getElementById('new-story-input-' + epicId);
+  if (!input) return;
+  var story = input.value.trim();
+  if (!story) {
+    input.style.borderColor = '#FF3366';
+    setTimeout(function(){ input.style.borderColor = ''; }, 1200);
+    return;
+  }
+  // Set in main demo input and scroll
+  var ta = document.getElementById('story-input');
+  if (ta) {
+    ta.value = story;
+    // Mark which epic context we're inheriting
+    document.getElementById('demo').scrollIntoView({ behavior: 'smooth' });
+    setTimeout(function(){
+      if (typeof window.runDemo === 'function') window.runDemo();
+    }, 800);
+  }
+};
+
+// Auto-init epics on load
+document.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function() {
+    if (document.getElementById('epics-list')) {
+      renderEpicsList();
+      var first = EPICS_DATA[currentEpicTab][0];
+      if (first) selectEpic(first.id);
+    }
+  }, 200);
+});
+
+})();
+
+</script>
+</body>
+</html>
